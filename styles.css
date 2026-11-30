@@ -310,8 +310,32 @@ button:focus-visible {
     text-align: center;
 }
 
+.hero-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.35rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--accent-bright);
+}
+
+.hero-role::before,
+.hero-role::after {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent));
+}
+
+.hero-role::after {
+    background: linear-gradient(90deg, var(--accent), transparent);
+}
+
 .hero-title {
-    margin-bottom: 1.1rem;
+    margin-bottom: 2rem;
     font-family: var(--font-display);
     font-size: clamp(3.5rem, 14vw, 8.2rem);
     font-weight: 800;
@@ -325,23 +349,6 @@ button:focus-visible {
 
 .title-line.accent {
     color: var(--accent-bright);
-}
-
-.hero-headline {
-    margin-bottom: 0.85rem;
-    font-family: var(--font-display);
-    font-size: clamp(1.15rem, 2.4vw, 1.45rem);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--text);
-}
-
-.hero-lede {
-    max-width: 32rem;
-    margin: 0 auto 2rem;
-    font-size: clamp(1rem, 2vw, 1.15rem);
-    line-height: 1.55;
-    color: var(--text-muted);
 }
 
 .hero-actions {
