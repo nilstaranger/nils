@@ -236,6 +236,13 @@ button:focus-visible {
     color: var(--text-muted);
 }
 
+.approach-lede-solo {
+    max-width: 42rem;
+    margin-top: 0.85rem;
+    font-size: clamp(1.05rem, 2vw, 1.2rem);
+    line-height: 1.65;
+}
+
 .section-header.centered .section-lede {
     margin-inline: auto;
 }
