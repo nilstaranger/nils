@@ -344,7 +344,7 @@ button:focus-visible {
 .hero-title {
     margin-bottom: 2rem;
     font-family: var(--font-display);
-    font-size: clamp(3.5rem, 14vw, 8.2rem);
+    font-size: clamp(2.4rem, 11.5vw, 8.2rem);
     font-weight: 800;
     line-height: 0.9;
     letter-spacing: -0.04em;
