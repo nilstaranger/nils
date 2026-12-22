@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Unlisted page: shared by link only. Keep it out of search and don't link to it from the homepage. -->
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+    <title>Spec piece for Harness | Nils Taranger</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <style>
+        .screening {
+            /* The film shrinks on short windows so the button stays in view. */
+            --film: min(1100px, 100vw - 2.5rem, max(32rem, (100svh - 19.5rem) * 16 / 9));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.75rem;
+            min-height: 100vh;
+            min-height: 100svh;
+            padding: 5rem 0 2.5rem;
+        }
+
+        .screening-header {
+            width: var(--film);
+        }
+
+        .screening .section-eyebrow {
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+            letter-spacing: 0.02em;
+            line-height: 1.4;
+            text-transform: none;
+        }
+
+        .screening .section-title {
+            font-size: clamp(1.7rem, 4vw, 2.6rem);
+        }
+
+        .film {
+            position: relative;
+            width: var(--film);
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            border-radius: var(--radius);
+            background: #f4f2ed;
+            box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.45);
+        }
+
+        .film video {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .film .video-facade {
+            background: none;
+        }
+
+        .film .video-facade::before {
+            content: none;
+        }
+
+        .film .video-facade:focus-visible {
+            box-shadow: inset 0 0 0 4px var(--accent);
+        }
+
+        .film .video-facade[hidden] {
+            display: none;
+        }
+
+        .film .play {
+            width: clamp(3.75rem, 9vw, 5.5rem);
+            height: clamp(3.75rem, 9vw, 5.5rem);
+            background: rgba(4, 7, 13, 0.88);
+        }
+
+        .film .video-facade:hover .play {
+            background: var(--bg);
+        }
+
+        .film .play::before {
+            margin-left: 5px;
+            border-width: 11px 0 11px 18px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="nav" aria-label="Primary">
+        <a href="/" class="nav-logo">Nils Taranger</a>
+    </nav>
+
+    <main class="screening">
+        <header class="screening-header">
+            <span class="section-eyebrow">Spec piece for Harness job application (hidden from main page)</span>
+            <h1 class="section-title">Everything after code.</h1>
+        </header>
+
+        <div class="film">
+            <video id="film" src="/harness/film.mp4" poster="/harness/poster.jpg" width="1920" height="1080"
+                preload="metadata" controls playsinline
+                aria-label="15-second animated film: boxes of code jam a miniature factory line until testing, security and deployment open up."></video>
+            <button type="button" class="video-facade" id="play" aria-label="Play the film with sound" hidden>
+                <span class="play" aria-hidden="true"></span>
+            </button>
+        </div>
+
+        <a class="btn btn-primary" href="/">Watch more from Nils <span class="btn-arrow" aria-hidden="true">→</span></a>
+    </main>
+
+    <script>
+        // Big play button first, then the browser's own controls. Without JavaScript the controls are simply there.
+        const film = document.getElementById('film');
+        const play = document.getElementById('play');
+        film.controls = false;
+        play.hidden = false;
+        play.addEventListener('click', () => {
+            film.play();
+            film.focus();
+        });
+        film.addEventListener('play', () => {
+            play.hidden = true;
+            film.controls = true;
+        });
+    </script>
+</body>
+
+</html>
