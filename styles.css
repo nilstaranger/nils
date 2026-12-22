@@ -565,10 +565,24 @@ button:focus-visible {
     inset: 0;
 }
 
-.video-wrapper iframe {
+.video-wrapper iframe,
+.video-wrapper video {
+    display: block;
     width: 100%;
     height: 100%;
     border: 0;
+}
+
+/* Vertical (9:16) films keep their shape instead of sitting in a wide box */
+.project--tall .project-video {
+    width: min(100%, 22rem);
+    aspect-ratio: 9 / 16;
+}
+
+@media (min-width: 900px) {
+    .project--tall .project-video {
+        justify-self: center;
+    }
 }
 
 .project-info {

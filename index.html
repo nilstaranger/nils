@@ -92,6 +92,19 @@
                         </div>
                     </article>
 
+                    <article class="project project--tall reveal">
+                        <div class="project-video">
+                            <button type="button" class="video-facade" style="background-image: url('sun/poster.jpg')" data-provider="file" data-id="sun/film.mp4" data-poster="sun/poster.jpg" aria-label="Play The Sun Shouldn't Shine">
+                                <span class="play">Play</span>
+                            </button>
+                        </div>
+                        <div class="project-info">
+                            <p class="project-meta">Explainer short · Made with AI</p>
+                            <h3 class="project-title">The Sun Shouldn't Shine</h3>
+                            <p class="project-description">I produced this explainer short about why the Sun shines, using the latest AI tools to create the 3D animation, narration, and sound.</p>
+                        </div>
+                    </article>
+
                     <article class="project reveal">
                         <div class="project-video">
                             <button type="button" class="video-facade"
@@ -279,8 +292,11 @@
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
 
-        function embedHtml(provider, id, title, start) {
+        function embedHtml(provider, id, title, start, poster) {
             const safe = title.replace(/"/g, '&quot;');
+            if (provider === 'file') {
+                return `<div class="video-wrapper"><video src="${id}" poster="${poster || ''}" title="${safe}" controls autoplay playsinline></video></div>`;
+            }
             if (provider === 'youtube') {
                 const startParam = start && /^\d+$/.test(start) ? `&start=${start}` : '';
                 return `<div class="video-wrapper"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${startParam}" title="${safe}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
@@ -291,7 +307,13 @@
         document.querySelectorAll('.video-facade').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const title = (btn.getAttribute('aria-label') || 'Video').replace(/^Play\s+/i, '');
-                btn.parentElement.innerHTML = embedHtml(btn.dataset.provider, btn.dataset.id, title, btn.dataset.start);
+                const frame = btn.parentElement;
+                frame.innerHTML = embedHtml(btn.dataset.provider, btn.dataset.id, title, btn.dataset.start, btn.dataset.poster);
+                const video = frame.querySelector('video');
+                if (video) {
+                    video.focus();
+                    video.play().catch(() => {});
+                }
             });
         });
     </script>
