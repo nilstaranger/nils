@@ -26,6 +26,12 @@
         rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="lights-up/lights-up.css">
+    <script>
+        // The 3D opening, unless the visitor asked for less motion or data, or the browser can't draw it. Then the simple opening shows instead.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !(navigator.connection && navigator.connection.saveData) && document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('lights-up');
+    </script>
+    <script src="lights-up/lights-up.js" defer></script>
 </head>
 
 <body>
@@ -40,11 +46,38 @@
         </ul>
     </nav>
 
+    <header class="lights" data-poster="the-sun/poster.jpg" data-loop="lights-up/the-sun-loop.mp4" data-film="the-sun/film.mp4">
+        <div class="lights-stage">
+            <h1 class="lights-name">Nils Taranger</h1>
+            <canvas class="lights-canvas" aria-hidden="true"></canvas>
+            <div class="lights-intro">
+                <p class="hero-role">Director &amp; Creative Producer</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="#work">See work <span class="btn-arrow" aria-hidden="true">→</span></a>
+                    <a class="btn btn-secondary" href="#contact">Contact</a>
+                </div>
+                <p class="lights-hint" aria-hidden="true">Scroll to bring up the lights</p>
+            </div>
+            <div class="lights-film">
+                <div>
+                    <p class="project-meta">Launch film · Made with AI</p>
+                    <h2 class="project-title">The Sun</h2>
+                </div>
+                <p class="project-description">I produced this launch film for a made-up app that runs the actual Sun. I used Claude, Figma, Three.js, Blender, and Remotion to create the product design, animation, music, and sound.</p>
+                <button type="button" class="btn btn-primary">Play film</button>
+            </div>
+            <div class="lights-player" hidden>
+                <video controls playsinline preload="none" title="The Sun"></video>
+                <button type="button" class="lights-close" aria-label="Close the film">Close</button>
+            </div>
+        </div>
+    </header>
+
     <header class="hero">
         <div class="hero-video-bg" aria-hidden="true">
             <iframe
                 src="https://player.vimeo.com/video/69902828?background=1&autoplay=1&loop=1&byline=0&title=0&muted=1&playsinline=1&autopause=0&transparent=0&dnt=1"
-                title="Background film reel"
+                title="Background film reel" loading="lazy"
                 tabindex="-1"
                 allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
                 allowfullscreen></iframe>
