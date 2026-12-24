@@ -11,6 +11,10 @@ The page is one move: darkness, the sun rises into the name, the films light a d
 - The name copies the site's headline (Syne 800, same layout and colours); its blue glow is `BLUE`, `halo` and `uGlow` in `src/shaders.js`.
 - To photograph or film it: `sun-app/film/remotion/film-site.mjs` in Productions. To test it like a visitor (scroll, See work, Play, Close): `visit-site.mjs` beside it.
 
+## Styles and fonts
+- `home.css` is the home page's own style file, and `lights-up.css` sits on top of it. `styles.css` is now used only by the Harness page: leave it alone so that page doesn't change.
+- Syne and Outfit are kept in `fonts/` (SIL Open Font License), so the page never waits for Google's font service.
+
 ## The room, About and Contact
 - `src/room.js` draws one long concrete wall behind the page (`.room`). Each film throws its own colours on it. Pointing at a film brightens it; playing one dims the rest ("lights down") until it is paused, ends or is scrolled past.
 - `src/grain.js`: the concrete's surface, shared by the wall and the ground at Contact.

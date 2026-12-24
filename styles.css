@@ -9,7 +9,7 @@
     --bg-deep: #060b14;
     --text: #eef3fb;
     --text-muted: #9eb0c9;
-    --text-subtle: #7f91ab;
+    --text-subtle: #5e708a;
     --accent: #3d9aef;
     --accent-bright: #7ec8ff;
     --accent-deep: #1a4f96;
@@ -63,7 +63,6 @@ body {
     font-family: var(--font-sans);
     font-size: 1.0625rem;
     line-height: 1.7;
-    font-variant-numeric: lining-nums;
     color: var(--text);
     background:
         radial-gradient(ellipse 100% 70% at 10% -5%, rgba(26, 79, 150, 0.28), transparent 55%),
@@ -109,7 +108,7 @@ button:focus-visible {
 }
 
 .container {
-    width: min(1240px, calc(100% - 2.5rem));
+    width: min(1100px, calc(100% - 2.5rem));
     margin-inline: auto;
 }
 
@@ -214,9 +213,9 @@ button:focus-visible {
 .section-eyebrow {
     display: block;
     margin-bottom: 0.75rem;
-    font-size: 0.78rem;
+    font-size: 0.7rem;
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--accent);
 }
@@ -252,8 +251,8 @@ button:focus-visible {
 .hero {
     position: relative;
     isolation: isolate;
-    min-height: 80vh;
-    min-height: 80svh;
+    min-height: 100vh;
+    min-height: 100svh;
     display: grid;
     place-items: center;
     overflow: hidden;
@@ -274,9 +273,9 @@ button:focus-visible {
     height: 100vh;
     min-width: 100%;
     min-height: 56.25vw;
-    transform: translate(-50%, -50%) scale(1.36);
+    transform: translate(-50%, -50%);
     pointer-events: none;
-    opacity: 0.5;
+    opacity: 0.34;
 }
 
 .hero-overlay {
@@ -284,7 +283,7 @@ button:focus-visible {
     inset: 0;
     z-index: 1;
     background:
-        linear-gradient(180deg, rgba(4, 7, 13, 0.5) 0%, rgba(4, 7, 13, 0.25) 38%, rgba(4, 7, 13, 1) 100%),
+        linear-gradient(180deg, rgba(4, 7, 13, 0.5) 0%, rgba(4, 7, 13, 0.2) 38%, rgba(4, 7, 13, 0.92) 100%),
         radial-gradient(ellipse at 50% 28%, rgba(61, 154, 239, 0.1), transparent 55%);
 }
 
@@ -455,49 +454,34 @@ button:focus-visible {
 
 /* ---------- Work ---------- */
 .work {
-    padding: var(--space-lg) 0 var(--space-2xl);
+    padding: var(--space-2xl) 0;
+    border-top: 1px solid var(--border);
 }
 
-.work .section-header {
-    margin-bottom: var(--space-lg);
-}
-
-/* The first film runs full width. The rest sit two to a row; a vertical film stands beside two wide ones. */
 .projects-stack {
-    display: grid;
-    gap: clamp(2.75rem, 5vw, 4.5rem) clamp(1.5rem, 3vw, 2.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.5rem, 5vw, 4rem);
 }
 
-@media (min-width: 800px) {
-    .projects-stack {
-        grid-template-columns: 1fr 1fr;
+.project {
+    display: grid;
+    gap: 0;
+}
+
+@media (min-width: 900px) {
+    .project {
+        grid-template-columns: 1.35fr 1fr;
+        gap: clamp(1.5rem, 3vw, 2.5rem);
+        align-items: center;
     }
 
-    .project--feature {
-        grid-column: 1 / -1;
+    .projects-stack .project:nth-child(even) {
+        grid-template-columns: 1fr 1.35fr;
     }
 
-    .project--feature .project-info {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        column-gap: clamp(1.5rem, 3vw, 2.5rem);
-    }
-
-    .project--feature .project-meta {
-        grid-column: 1 / -1;
-    }
-
-    .project--feature .project-title {
-        font-size: clamp(2rem, 3.6vw, 3rem);
-        line-height: 1.05;
-    }
-
-    .project--feature .project-description {
-        max-width: none;
-    }
-
-    .project--tall {
-        grid-row: span 2;
+    .projects-stack .project:nth-child(even) .project-video {
+        order: 2;
     }
 }
 
@@ -522,7 +506,7 @@ button:focus-visible {
     position: absolute;
     inset: 0;
     display: grid;
-    place-items: var(--play, end start); /* a film can move its own play button off important words */
+    place-items: center;
     width: 100%;
     height: 100%;
     border: 0;
@@ -536,12 +520,12 @@ button:focus-visible {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(3, 6, 11, 0.45), rgba(3, 6, 11, 0) 45%);
+    background: linear-gradient(to top, rgba(3, 6, 11, 0.65), rgba(3, 6, 11, 0.12) 50%, rgba(3, 6, 11, 0.2));
     transition: background 0.4s var(--ease);
 }
 
 .video-facade:hover::before {
-    background: linear-gradient(to top, rgba(3, 6, 11, 0.3), rgba(3, 6, 11, 0) 45%);
+    background: linear-gradient(to top, rgba(3, 6, 11, 0.55), rgba(3, 6, 11, 0.08) 50%, rgba(3, 6, 11, 0.15));
 }
 
 .play {
@@ -550,9 +534,8 @@ button:focus-visible {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 3.25rem;
-    height: 3.25rem;
-    margin: clamp(0.85rem, 2vw, 1.35rem);
+    width: 3.75rem;
+    height: 3.75rem;
     border-radius: 50%;
     border: 1px solid rgba(126, 200, 255, 0.5);
     background: rgba(4, 7, 13, 0.55);
@@ -596,23 +579,30 @@ button:focus-visible {
     aspect-ratio: 9 / 16;
 }
 
-@media (min-width: 800px) {
+@media (min-width: 900px) {
     .project--tall .project-video {
-        width: min(100%, 28rem);
+        justify-self: center;
     }
 }
 
 .project-info {
     display: flex;
     flex-direction: column;
-    padding-top: 1.25rem;
+    justify-content: center;
+    padding: clamp(1.25rem, 2.5vw, 0.5rem) 0 0;
+}
+
+@media (min-width: 900px) {
+    .project-info {
+        padding: 0;
+    }
 }
 
 .project-meta {
     margin-bottom: 0.55rem;
-    font-size: 0.75rem;
+    font-size: 0.68rem;
     font-weight: 600;
-    letter-spacing: 0.13em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--accent);
 }
@@ -629,8 +619,8 @@ button:focus-visible {
 .project-description {
     color: var(--text-muted);
     font-size: 0.98rem;
-    line-height: 1.6;
-    max-width: 34rem;
+    line-height: 1.65;
+    max-width: 28rem;
 }
 
 /* ---------- Approach — quiet editorial ---------- */
@@ -757,14 +747,8 @@ button:focus-visible {
 }
 
 .about-content p {
-    max-width: 44rem;
     margin-bottom: 1rem;
     color: var(--text-muted);
-}
-
-.about-content .about-lead {
-    margin-bottom: 1.15rem;
-    color: var(--text);
 }
 
 /* ---------- Contact ---------- */
@@ -850,7 +834,7 @@ button:focus-visible {
 /* ---------- Mobile ---------- */
 @media (max-width: 768px) {
     .container {
-        width: min(100% - 1.75rem, 1240px);
+        width: min(100% - 1.75rem, 1100px);
     }
 
     .nav {
@@ -866,33 +850,8 @@ button:focus-visible {
     }
 
     .nav-links a {
-        padding: 0.85rem 0.15rem;
-        font-size: 0.72rem;
-        letter-spacing: 0.06em;
-    }
-
-    .nav-links a::after {
-        bottom: 0.6rem;
-    }
-
-    .nav {
-        padding-block: 0.25rem;
-    }
-
-    .hero {
-        min-height: 74svh;
-    }
-
-    .hero-role {
-        gap: 0.5rem;
-        font-size: 0.7rem;
-        letter-spacing: 0.14em;
-        white-space: nowrap;
-    }
-
-    .play {
-        width: 2.75rem;
-        height: 2.75rem;
+        font-size: 0.65rem;
+        letter-spacing: 0.08em;
     }
 
     .footer-content {
