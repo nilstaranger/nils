@@ -180,7 +180,7 @@
                         <div class="project-info">
                             <p class="project-meta">Vue Mastery · Creative Producer</p>
                             <h3 class="project-title">Course Sampler</h3>
-                            <p class="project-description">I produced this sampler of Vue Mastery's courses for developers learning Vue.</p>
+                            <p class="project-description">I produced and edited this sampler of Vue Mastery's courses for developers learning Vue.</p>
                         </div>
                     </article>
 
@@ -301,7 +301,7 @@
                 <div class="about-grid">
                     <div class="about-image reveal">
                         <div class="image-frame">
-                            <img src="profile.jpg" loading="lazy" width="576" height="576" alt="Portrait of Nils Taranger">
+                            <img src="nils-taranger-headshot.jpg" loading="lazy" width="1024" height="1024" alt="Portrait of Nils Taranger">
                         </div>
                     </div>
                     <div class="about-content reveal">
@@ -408,7 +408,7 @@
         const pausePlayer = (frame) => tell(frame, frame.src.includes('vimeo') ? { method: 'pause' } : { event: 'command', func: 'pauseVideo', args: [] });
         const stopOthers = () => {
             document.querySelectorAll('video:not(.film-loop)').forEach((v) => { if (v !== current && !v.paused) v.pause(); });
-            players().forEach((f) => { if (f !== current) pausePlayer(f); });
+            players().forEach((f) => { if (f !== current && !f.waiting) pausePlayer(f); });
         };
         document.addEventListener('play', (e) => {
             if (e.target.classList.contains('film-loop')) return;
@@ -423,6 +423,7 @@
             if (!frame) return;
             let m = e.data;
             if (typeof m === 'string') { try { m = JSON.parse(m); } catch { return; } }
+            if (m?.event === 'initialDelivery' || m?.event === 'onReady') frame.isReady = true;
             if (m?.event === 'ready') ['play', 'pause', 'ended'].forEach((value) => tell(frame, { method: 'addEventListener', value }));
             const state = m?.event === 'play' ? 1 : m?.event === 'pause' || m?.event === 'ended' ? 2 : /Delivery$/.test(m?.event || '') ? m.info?.playerState : undefined;
             if (state === 1 && !frame.isOn) {
@@ -438,9 +439,50 @@
             }
         });
 
+        // Safari and every iPhone browser only start a film with sound during the tap itself. So there, a YouTube player gets ready
+        // behind its picture as the visitor comes near, and the tap starts it. If it isn't ready in time, the film opens as usual.
+        const titleOf = (btn) => (btn.getAttribute('aria-label') || 'Video').replace(/^Play\s+/i, '');
+        const readyFrame = (btn) => {
+            const holder = document.createElement('div');
+            holder.innerHTML = embedHtml('youtube', btn.dataset.id, titleOf(btn), btn.dataset.start).replace('autoplay=1', 'autoplay=0&playsinline=1').replace('loading="lazy"', '');
+            const wrap = holder.firstElementChild, player = wrap.firstElementChild;
+            wrap.inert = player.waiting = true;
+            btn.before(wrap);
+            btn.player = player;
+        };
+        if (/^Apple/.test(navigator.vendor)) {
+            const near = new IntersectionObserver((entries) => entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                near.unobserve(entry.target);
+                readyFrame(entry.target);
+            }), { rootMargin: '60% 0px' });
+            document.querySelectorAll('.video-facade[data-provider="youtube"]').forEach((btn) => near.observe(btn));
+        }
+        const startReady = (btn) => {
+            const player = btn.player;
+            player.parentElement.inert = player.waiting = false;
+            btn.firstElementChild.style.opacity = '.4';
+            current = player;
+            tell(player, { event: 'command', func: 'playVideo', args: [] });
+            stopOthers();
+            // The picture stays until the film moves. If it hasn't after a moment, YouTube's own play button shows instead.
+            const show = () => {
+                clearTimeout(wait);
+                player.removeEventListener('film-start', show);
+                btn.remove();
+                player.focus({ preventScroll: true });
+            };
+            const wait = setTimeout(show, 1800);
+            player.addEventListener('film-start', show);
+        };
+
         document.querySelectorAll('.video-facade').forEach((btn) => {
             btn.addEventListener('click', () => {
-                const title = (btn.getAttribute('aria-label') || 'Video').replace(/^Play\s+/i, '');
+                if (btn.player?.isReady) {
+                    if (btn.player.waiting) startReady(btn);
+                    return;
+                }
+                const title = titleOf(btn);
                 const frame = btn.parentElement;
                 frame.innerHTML = embedHtml(btn.dataset.provider, btn.dataset.id, title, btn.dataset.start, btn.dataset.poster);
                 const video = frame.querySelector('video');
