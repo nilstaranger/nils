@@ -1,6 +1,6 @@
-# Lights Up: the site from night to daylight
+# Lights Up: one big moment, then a quiet dark page
 
-The page is one move: darkness, the sun rises into the name, the films light a dark concrete room, morning comes through a window in About, and Contact is outdoors in full daylight.
+The sun rises into the name, and the camera flies on to the first film. Everything below that stays plain and dark so the films stand out, and the page ends on a low warm glow. Nils chose this ("A Night") on 2026-12-24 over the concrete wall, sunrise stripe and daylight ending it had before, because those looked gimmicky. Keep the page below the opening quiet.
 
 - `src/` is the source; run `./build.sh` after a change. It writes `lights-up.js`, the only script the page loads.
 - `src/main.js`: the name, camera path, light path and colours. `src/shaders.js`: light, shadows, floor, haze, screen. `src/boot.js`: scrolling, mouse, Play and close. `src/letters.js`: turns the headline font into solid letters.
@@ -21,12 +21,10 @@ The page is one move: darkness, the sun rises into the name, the films light a d
 - `home.css` is the home page's own style file, and `lights-up.css` sits on top of it. `styles.css` is now used only by the Harness page: leave it alone so that page doesn't change.
 - Syne and Outfit are kept in `fonts/` (SIL Open Font License), so the page never waits for Google's font service.
 
-## The room, About and Contact
-- `src/room.js` draws one long concrete wall behind the page (`.room`). Each film throws its own colours on it. Pointing at a film brightens it; playing one dims the rest ("lights down") until it is paused, ends or is scrolled past.
-- `src/grain.js`: the concrete's surface, shared by the wall and the ground at Contact.
-- Contact uses the same 3D canvas as the opening: `src/boot.js` moves it down to `.contact-stage` when Contact comes near, and `day()` in `src/main.js` draws the daylight scene. The real sun lines up as the dot of the i.
-- **To add a film:** copy a `.project` block in `index.html`. `data-light` is a 4 by 2 picture of the poster, as 8 colours (left to right, top row first); `posters-light.mjs` in Productions works them out. `data-loop` is optional: a short silent clip in `loops/` that plays on the wall instead of the still.
-- Words turn dark on the bright walls by changing the colour variables in `lights-up.css`; keep contrast at 4.5 or more (`check-words.mjs` measures every line).
+## Below the opening
+- `src/previews.js`: the short silent clips that play on a film's picture while it is on screen. They stop while a film with sound is playing in view.
+- **To add a film:** copy a `.project` block in `index.html`. `data-loop` is optional: a short silent clip in `loops/`.
+- The background and the closing glow are plain styles in `lights-up.css`. Keep text contrast at 4.5 or more (`check-words.mjs` measures every line); the footer over the glow is the tightest.
 
 ## Checks (in `sun-app/film/remotion` in Productions, with the site at localhost:8765; run one at a time)
 `visit-site.mjs` opening and Play · `tour-site.mjs` whole page, smoothness, menu · `extra-site.mjs` first visit, YouTube and Vimeo, keyboard, resizing, simple version · `check-words.mjs` contrast · `walk-site.mjs` stills anywhere · `record-site.mjs` films the whole page. Vimeo refuses to play in these automated browsers; check it in a normal one.

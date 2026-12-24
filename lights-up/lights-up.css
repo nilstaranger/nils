@@ -45,55 +45,40 @@
     .lights-film { grid-template-columns: 1fr; gap: 1rem; bottom: calc(100lvh - 100svh + 5svh); justify-items: start; }
 }
 
-/* ---------- The room: Work at night, About in the morning, Contact in daylight ---------- */
-.lights-ready body { background: #04070d; }
+/* ---------- Below the opening: the same darkness all the way down, ending on a low warm glow ---------- */
+.lights-ready body { position: relative; }
 .lights-up .lights { z-index: 1; }
-.lights-ready main { position: relative; isolation: isolate; background: linear-gradient(#04070d 0, #04070d var(--dawn-a, 90%), #b9a693 var(--dawn-b, 95%), #b9b0a6 100%); }
-.room { position: absolute; inset: 0 0 auto; width: 100%; z-index: -1; pointer-events: none; display: block; }
+.lights-ready main { background: radial-gradient(90rem 40rem at 78% 9%, #0b1626 0, transparent 70%), radial-gradient(80rem 50rem at 12% 48%, #0a1320 0, transparent 70%), var(--bg); }
 
 .lights-ready .work { padding-bottom: 0; }
 .lights-ready .projects-stack { gap: clamp(4rem, 7.5vw, 7rem) clamp(2.5rem, 6vw, 5.5rem); }
 .lights-ready .project-video { background: #000; box-shadow: 0 0 0 1px rgba(255, 255, 255, .05), 0 24px 60px rgba(0, 0, 0, .5); }
-.lights-ready .video-facade { filter: brightness(calc(.22 + .78 * var(--on, 0))) saturate(calc(.5 + .5 * var(--on, 0))); }
 .lights-ready .project:hover .project-video .video-facade { transform: none; }
 .lights-ready .video-facade .play { opacity: .92; }
+.lights-ready .project-video:has(.video-facade:focus-visible) { outline: 3px solid #7ec8ff; outline-offset: 4px; }
+.lights-ready .video-facade[data-id^="question-dot"] { place-items: end end !important; } /* its moving picture has the logo in the middle */
 .film-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
 .film-loop.on { opacity: 1; }
 .lights-ready .project-meta { color: #a3d2fb; }
 .lights-ready .project-description { color: #d6dfeb; }
 
-/* Daylight: dark words on bright walls */
-.lights-ready .about, .lights-ready .contact, .lights-ready .footer { --text: #0a1526; --text-muted: #1d2b40; --text-subtle: #2a3a52; --accent: #082c5a; --accent-bright: #0a3c78; --accent-soft: rgba(255, 255, 255, .28); --border: rgba(10, 21, 38, .22); --border-strong: rgba(10, 60, 120, .6); --focus: 0 0 0 2px #fff, 0 0 0 4px #0a3c78; color: var(--text); }
-.lights-ready .about { margin-top: clamp(6rem, 14vh, 8.5rem); padding: 7rem 0 11rem; border: 0; }
-.lights-ready .image-frame { border: 0; box-shadow: 14px 20px 26px rgba(38, 24, 14, .34), 40px 54px 90px rgba(38, 24, 14, .22); }
-.lights-ready .image-frame::after { background: linear-gradient(135deg, rgba(255, 214, 160, .16), transparent 55%); }
+.lights-ready .about { padding: clamp(7.5rem, 18vh, 10.5rem) 0 clamp(5rem, 11vh, 6.5rem); border: 0; }
+.lights-ready .image-frame { border: 0; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
+.lights-ready .image-frame::after { display: none; }
 .lights-ready .image-frame img { filter: none; }
 
-.contact-stage { display: none; }
-.lights-ready .contact { position: relative; min-height: 100vh; min-height: 100lvh; padding: 0 0 7.5rem; border: 0; display: flex; align-items: flex-end; overflow: hidden; }
-.lights-ready .contact .container { position: relative; z-index: 1; }
-.lights-ready .contact-stage { display: block; position: absolute; inset: 0; background: linear-gradient(#5b93cf, #bcd2e6 38%, #ecd9c2 52%, #c9c3bb 60%, #aeb0b4); }
-.contact-stage .lights-canvas { opacity: 1; }
-.contact-stage::after { content: ""; position: absolute; inset: 0 0 auto; height: 16px; background: linear-gradient(#5d544b, #3a342f); box-shadow: 0 10px 26px rgba(40, 30, 20, .28); }
+.lights-ready .contact { padding: clamp(5rem, 11vh, 6.5rem) 0 clamp(10rem, 24vh, 14rem); border: 0; background: radial-gradient(70% 46% at 50% 106%, rgba(255, 150, 84, .34), rgba(214, 92, 48, .15) 42%, rgba(120, 50, 50, .05) 68%, transparent 82%); }
 .lights-ready .contact .section-header { margin-bottom: 1.1rem; }
 .lights-ready .contact .section-title { font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
 .lights-ready .contact-links { margin-top: 1.25rem; }
-.lights-ready .social-link { background: rgba(255, 255, 255, .3); color: var(--text); }
-.lights-ready .footer { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; border: 0; padding: 0 0 1.4rem; }
-.lights-ready body { position: relative; }
-
-.nav { transition: background .4s var(--ease), border-color .4s var(--ease), backdrop-filter .4s var(--ease), color .4s var(--ease); }
-.nav-logo, .nav-links a { transition: color .4s ease; }
-.nav.nav--day { --text: #0a1526; --text-muted: #1d2b40; --accent-bright: #0a3c78; --border: rgba(10, 21, 38, .12); background: rgba(236, 228, 218, .78); }
+.lights-ready .social-link { background: rgba(255, 255, 255, .05); }
+.lights-ready .footer { position: absolute; left: 0; right: 0; bottom: 0; border: 0; padding: 0 0 1.4rem; }
 
 @media (max-width: 760px) {
     .lights-ready .projects-stack { gap: 3.75rem; }
-    .lights-ready .about { margin-top: 5rem; padding: 5rem 0 7rem; }
-    .lights-ready .contact { padding-bottom: 9.5rem; }
+    .lights-ready .about { padding: 6.5rem 0 4rem; }
+    .lights-ready .contact { padding: 4rem 0 10rem; }
     .lights-ready .footer-content { flex-direction: row; align-items: center; }
 }
-.lights-ready .video-facade[data-id^="question-dot"] { place-items: end end !important; } /* its moving picture has the logo in the middle */
 @media (min-width: 600px) and (max-width: 899px) { .lights-ready .about-image { max-width: 22rem; } }
 @media (min-width: 1700px) { .lights-ready main .container { width: min(1480px, calc(100% - 5rem)); } .lights-ready .about .container { width: min(1240px, calc(100% - 5rem)); } }
-@media (max-height: 720px) and (min-width: 761px) { .lights-ready .contact { padding-bottom: 4.5rem; } .lights-ready .contact .section-eyebrow { margin-bottom: .3rem; } .lights-ready .contact-links { margin-top: .8rem; } .lights-ready .contact .section-header { margin-bottom: .5rem; } }
-.lights-ready .project-video:has(.video-facade:focus-visible) { outline: 3px solid #7ec8ff; outline-offset: 4px; }

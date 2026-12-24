@@ -26,14 +26,14 @@
     <link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="home.css?v=2">
     <link rel="icon" type="image/png" href="favicon.png">
-    <link rel="stylesheet" href="lights-up/lights-up.css?v=2">
+    <link rel="stylesheet" href="lights-up/lights-up.css?v=3">
     <script>
         // The 3D opening, unless the visitor asked for less motion or data, or the browser can't draw it. Then the simple opening shows instead.
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !(navigator.connection && navigator.connection.saveData) && document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('lights-up');
         // The films' pictures load once the opening has, or as soon as the visitor scrolls.
         (() => { const go = () => document.documentElement.classList.add('posters'); addEventListener('scroll', go, { once: true, passive: true }); setTimeout(go, 8000); })();
     </script>
-    <script src="lights-up/lights-up.js?v=2" defer fetchpriority="high" onerror="document.documentElement.classList.remove('lights-up')"></script>
+    <script src="lights-up/lights-up.js?v=3" defer fetchpriority="high" onerror="document.documentElement.classList.remove('lights-up')"></script>
 </head>
 
 <body>
@@ -128,7 +128,7 @@
 
                     <article class="project reveal">
                         <div class="project-video">
-                            <button type="button" class="video-facade" style="background-image: url('question-dot/poster.jpg'); --play: center" data-provider="file" data-id="question-dot/film.mp4" data-poster="question-dot/poster.jpg" aria-label="Play Introducing ?." data-light="b9e42f b4de2f a5ca2c 94b629 b8e22f bde930 b2da2e a0c42b" data-loop="lights-up/loops/question-dot.mp4">
+                            <button type="button" class="video-facade" style="background-image: url('question-dot/poster.jpg'); --play: center" data-provider="file" data-id="question-dot/film.mp4" data-poster="question-dot/poster.jpg" aria-label="Play Introducing ?." data-loop="lights-up/loops/question-dot.mp4">
                                 <span class="play">Play</span>
                             </button>
                         </div>
@@ -141,7 +141,7 @@
 
                     <article class="project reveal">
                         <div class="project-video">
-                            <button type="button" class="video-facade" style="background-image: url('topcopy/poster.jpg'); --play: end end" data-provider="file" data-id="topcopy/film.mp4" data-poster="topcopy/poster.jpg" aria-label="Play Topcopy" data-light="202339 8a6e83 866f84 202339 1d1f34 3e4158 454b60 1a1d31" data-loop="lights-up/loops/topcopy.mp4">
+                            <button type="button" class="video-facade" style="background-image: url('topcopy/poster.jpg'); --play: end end" data-provider="file" data-id="topcopy/film.mp4" data-poster="topcopy/poster.jpg" aria-label="Play Topcopy" data-loop="lights-up/loops/topcopy.mp4">
                                 <span class="play">Play</span>
                             </button>
                         </div>
@@ -157,7 +157,7 @@
                             <button type="button" class="video-facade"
                                 style="background-image: url('cypress/poster.jpg')"
                                 data-provider="youtube" data-id="lUuuQvOcNtI"
-                                aria-label="Play Cypress 10 launch video" data-light="14695c 658688 9bb5b4 3d6c6e 0e5b51 7c9097 b8c7cb 537d81">
+                                aria-label="Play Cypress 10 launch video">
                                 <span class="play">Play</span>
                             </button>
                         </div>
@@ -173,7 +173,7 @@
                             <button type="button" class="video-facade"
                                 style="background-image: url('vue-mastery/poster.jpg')"
                                 data-provider="file" data-id="vue-mastery/film.mp4" data-poster="vue-mastery/poster.jpg"
-                                aria-label="Play Vue Mastery Course Sampler" data-light="2a7876 40737e 88767d 2c6777 237783 3a868c 6e8e80 2c7776" data-loop="lights-up/loops/vue-mastery.mp4">
+                                aria-label="Play Vue Mastery Course Sampler" data-loop="lights-up/loops/vue-mastery.mp4">
                                 <span class="play">Play</span>
                             </button>
                         </div>
@@ -189,7 +189,7 @@
                             <button type="button" class="video-facade"
                                 style="background-image: url('https://i.vimeocdn.com/video/436749033-4aeb9d0f741974372abe6331018d277dd0aff8d43174db6e6e41eb861f5bff2b-d_1280')"
                                 data-provider="vimeo" data-id="65216692"
-                                aria-label="Play Happy Mother(s) Day" data-light="616e60 606875 5e606b 7c8186 21282c 3c3c47 5e555b 4a4e4f">
+                                aria-label="Play Happy Mother(s) Day">
                                 <span class="play">Play</span>
                             </button>
                         </div>
@@ -202,7 +202,7 @@
 
                     <article class="project project--tall reveal">
                         <div class="project-video">
-                            <button type="button" class="video-facade" style="background-image: url('sun/poster.jpg')" data-provider="file" data-id="sun/film.mp4" data-poster="sun/poster.jpg" aria-label="Play The Sun Shouldn't Shine" data-light="b36f2a ad681f ac671f aa6521 412314 663815 633514 381c0d" data-loop="lights-up/loops/sun.mp4">
+                            <button type="button" class="video-facade" style="background-image: url('sun/poster.jpg')" data-provider="file" data-id="sun/film.mp4" data-poster="sun/poster.jpg" aria-label="Play The Sun Shouldn't Shine" data-loop="lights-up/loops/sun.mp4">
                                 <span class="play">Play</span>
                             </button>
                         </div>
@@ -218,7 +218,7 @@
                             <button type="button" class="video-facade"
                                 style="background-image: url('https://i.ytimg.com/vi/VN0ccWon0Dc/maxresdefault.jpg')"
                                 data-provider="youtube" data-id="VN0ccWon0Dc"
-                                aria-label="Play Gay Couples Institute brand film" data-light="6c5c4b a38b71 d9ccb8 8d7961 7a624e 74604e 806a57 5b4835">
+                                aria-label="Play Gay Couples Institute brand film">
                                 <span class="play">Play</span>
                             </button>
                         </div>
@@ -234,7 +234,7 @@
                             <button type="button" class="video-facade"
                                 style="background-image: url('https://i.vimeocdn.com/video/449954472-823273723e643a06a34db3ba2146b1573f74e8f586adec724ff777c84841dfd8-d_1280')"
                                 data-provider="vimeo" data-id="75403741"
-                                aria-label="Play Metro Gives Me" data-light="c5c4bc a79a99 a7958a afaca3 8b7f66 86674a 876a44 9c908b">
+                                aria-label="Play Metro Gives Me">
                                 <span class="play">Play</span>
                             </button>
                         </div>
@@ -250,7 +250,7 @@
                             <button type="button" class="video-facade"
                                 style="background-image: url('https://i.vimeocdn.com/video/2033887684-51237a73eaa7fb66403dddc974f98dec255f5748ce69d47472c66fd15e28dac4-d_1280')"
                                 data-provider="vimeo" data-id="69902828"
-                                aria-label="Play A Blue Flower trailer" data-light="715e40 875b48 716262 6b7684 494538 593e3d 7e5b61 6e7a90">
+                                aria-label="Play A Blue Flower trailer">
                                 <span class="play">Play</span>
                             </button>
                         </div>
@@ -266,7 +266,7 @@
                             <button type="button" class="video-facade"
                                 style="background-image: url('https://i.vimeocdn.com/video/442923926-1d6465505a91e3961de3ac56499547d840a2bc51c2799316ed72eca8357578d8-d_1280')"
                                 data-provider="vimeo" data-id="69927207"
-                                aria-label="Play Castle Otttis" data-light="5d4226 684018 714a27 322917 261c0d 452e1f 422c16 1b130b">
+                                aria-label="Play Castle Otttis">
                                 <span class="play">Play</span>
                             </button>
                         </div>
@@ -282,7 +282,7 @@
                             <button type="button" class="video-facade"
                                 style="background-image: url('https://i.vimeocdn.com/video/436748966-668235b891bcfa898eaeb87c9a18ece6530187c6373e00d0d16ecb55e260be8d-d_1280')"
                                 data-provider="vimeo" data-id="65253990"
-                                aria-label="Play Out" data-light="d18161 ba7158 d78664 bd6a51 bc7b65 d6967b ed9e7c f1b18c">
+                                aria-label="Play Out">
                                 <span class="play">Play</span>
                             </button>
                         </div>
@@ -317,7 +317,6 @@
         </section>
 
         <section id="contact" class="contact">
-            <div class="contact-stage" aria-hidden="true"></div>
             <div class="container">
                 <div class="section-header centered">
                     <span class="section-eyebrow">Contact</span>

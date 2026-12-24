@@ -75,7 +75,6 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
   const u = {
     uSdf: { value: distanceMap(rows, box, small ? 64 : 88) }, uBox: { value: box }, uHalf: { value: DEPTH / 2 }, uTop: { value: top },
     uSun: { value: new Vector3() }, uSunCol: { value: new Color() }, uSunPow: { value: 1 }, uSunR: { value: 0.06 }, uSunGlow: { value: 1 }, uDay: { value: 0 }, uHaze: { value: 0 }, uTime: { value: 0 }, uGlow: { value: 0 }, uStreak: { value: 1 }, uSet: { value: 0 }, uNameY: { value: rows[0].y }, uSplit: { value: rows[1].y - 0.12 }, uGrain: { value: grain() },
-    uFar: { value: new Vector3(0, 0.1, -1) }, uNeon: { value: 0 },
     uFilm: { value: posterTex }, uFilmSoft: { value: softTex }, uScreen: { value: new Vector4(0, SY, SW, SH) }, uScreenZ: { value: SZ }, uOn: { value: 0 },
   };
   const mat = (vertexShader, fragmentShader, o = {}) => new ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, blending: NoBlending, defines: { STEPS: small ? 16 : 24 }, ...o });
@@ -88,11 +87,6 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
   const sun = new Mesh(new SphereGeometry(1, 32, 24), mat(S.letterVert, S.sunFrag)); scene.add(sun);
   const screen = new Mesh(new PlaneGeometry(SW, SH), mat(S.screenVert, S.screenFrag)); screen.position.set(0, SY, SZ); scene.add(screen);
 
-  // Daylight, for the end of the page: the same letters in another set
-  const noon = new Scene(), nlm = mat(S.letterVert, S.noonLetterFrag); for (const m of letters.children) { const c = new Mesh(m.geometry, nlm); c.position.copy(m.position); noon.add(c); }
-  const nf = new Mesh(floor.geometry, mat(S.letterVert, S.noonFloorFrag)); nf.rotation.copy(floor.rotation); noon.add(nf); noon.add(new Mesh(sky.geometry, mat(S.letterVert, S.noonSkyFrag, { side: BackSide, depthWrite: false })));
-  const disc = new Mesh(sun.geometry, sun.material); noon.add(disc);
-
   // Finish: haze with light shafts, film curve, a little grain
   const tri = new BufferGeometry(); tri.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   const flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1), rt = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: 4 }), half = new WebGLRenderTarget(4, 4, { depthBuffer: false });
@@ -100,7 +94,7 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
   const quad = (fragmentShader) => { const s = new Scene(), q = new Mesh(tri, new ShaderMaterial({ uniforms: fu, vertexShader: S.quadVert, fragmentShader, depthTest: false, depthWrite: false, blending: NoBlending, defines: { SHAFTS: small ? 12 : 18 } })); q.frustumCulled = false; s.add(q); return s; };
   const shaft = quad(S.shaftFrag), final = quad(S.finalFrag);
 
-  let vw = 1, vh = 1, scale = 1, dayView, place, cam, aim, sunPath, look, end;
+  let vw = 1, vh = 1, scale = 1, place, cam, aim, sunPath, look, end;
   function layout() {
     const a = vw / vh, tall = a < 0.9; camera.aspect = a; camera.fov = tall ? 44 : 30;
     const tv = Math.tan((camera.fov * Math.PI) / 360), th = tv * a, fit = Math.max(W / 2 / (th * (tall ? 0.82 : 0.66)), top / 2 / (tv * 0.6)), e = Math.max(SW / 2 / (th * (tall ? 0.94 : 0.62)), SH / 2 / (tv * 0.62));
@@ -122,25 +116,9 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
       [0, 3, 0.08, 1, 0.41, 0.125, 9, 0.034, 0.02, 1], [0.08, 7, 0.11, 1, 0.45, 0.15, 10, 0.045, 0.05, 1], [0.125, 22, DR * 0.55, 1, 0.52, 0.2, 12, 0.08, 0.14, 1],
       [0.17, 48, DR * 0.8, 1, 0.55, 0.22, 14, 0.1, 0.18, 1], [LAND, 38, DR, 1, 0.58, 0.235, 15, 0.062, 0.16, 1], [0.5, 34, DR, 1, 0.59, 0.24, 15, 0.05, 0.26, 1], [0.64, 20, DR, 1, 0.61, 0.28, 14, 0.03, 0.42, 1], [0.8, 8, DR, 1, 0.6, 0.28, 13, 0.008, 0.36, 1], [1, 2, DR, 1, 0.6, 0.28, 12, 0.003, 0.34, 1]]);
   }
-  // The far sun stands exactly behind the gap over the i, as seen from where the camera comes to rest. On the way there the camera
-  // moves sideways and up, so the sun climbs out from behind the N and slides into place.
-  let free = [60, 400]; // the empty part of the window at Contact, in pixels: from under the menu to the first words
-  function dayLayout() {
-    const a = vw / vh, tall = a < 0.9, tv = Math.tan(((tall ? 44 : 30) * Math.PI) / 360), th = tv * a, H = 1.35, tallness = (top - LIFT) / 2, z = Math.max(W / 2 / (th * (tall ? 0.84 : 0.60)), tallness / (tv * ((free[1] - free[0]) / vh) * 0.74)), half = tallness / (z * tv), up = Math.min(0.44, 1 - (2 * free[0]) / vh - half - (free[1] - free[0]) / vh * 0.16), dir = new Vector3(DOT[0], DOT[1] - H, -z), d = dir.length(); dir.normalize();
-    dayView = { H, z, dir, tv, up, size: (DR * 170) / d, from: tall ? [-1.0, 0.62] : [-1.7, 0.6] };
-  }
-  function day({ d, t, px = 0, py = 0, fade = 1 }) {
-    if (!dayView) dayLayout(); const D = dayView, q = ease(0.12, 0.97, d), x = D.from[0] * (1 - q), y = lerp(D.from[1], D.H, q), z = D.z * lerp(0.93, 1, q);
-    camera.position.set(x + px * 0.03, y - py * 0.02, z); camera.rotation.set(0, 0, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-    camera.projectionMatrix.elements[9] -= lerp(D.up * 0.55, D.up, q) - ((top + LIFT) * 0.5 - y) / (z * D.tv); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-    u.uFar.value.copy(D.dir); u.uSun.value.copy(D.dir).multiplyScalar(170).add(v3.set(0, D.H, D.z)); disc.position.copy(u.uSun.value); disc.scale.setScalar(D.size);
-    u.uNeon.value = 1 - ease(0.10, 0.42, d); u.uSunCol.value.setRGB(1, 0.80, 0.52); u.uSunGlow.value = 12; u.uHaze.value = 0.22; u.uTime.value = t; fu.uExposure.value = 1.0;
-    v3.copy(u.uSun.value).project(camera); fu.uSunAt.value.set(v3.x * 0.5 + 0.5, v3.y * 0.5 + 0.5); fu.uSunIn.value = 1 - ease(1.1, 2.2, Math.max(Math.abs(v3.x), Math.abs(v3.y))); fu.uFrame.value = n++ % 977; fu.uFade.value = fade; fu.uVignette.value = 0.25;
-    renderer.setRenderTarget(rt); renderer.clear(); renderer.render(noon, camera); renderer.setRenderTarget(half); renderer.render(shaft, flat); renderer.setRenderTarget(null); renderer.render(final, flat);
-  }
   function size(w, h, dpr) {
     vw = w; vh = h; const r = Math.min(dpr, small ? 1.5 : 1.35) * scale, X = Math.max(2, Math.round(w * r)), Y = Math.max(2, Math.round(h * r));
-    renderer.setPixelRatio(1); renderer.setSize(X, Y, false); rt.setSize(X, Y); half.setSize(X >> 2, Y >> 2); fu.uPx.value.set(4 / X, 4 / Y); fu.uAspect.value = w / h; layout(); dayView = null;
+    renderer.setPixelRatio(1); renderer.setSize(X, Y, false); rt.setSize(X, Y); half.setSize(X >> 2, Y >> 2); fu.uPx.value.set(4 / X, 4 / Y); fu.uAspect.value = w / h; layout();
   }
 
   const v3 = new Vector3(), at = new Vector3(), ptr = new Vector2(); let n = 0, softAt = -1;
@@ -164,7 +142,7 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
     renderer.setRenderTarget(half); renderer.render(shaft, flat); renderer.setRenderTarget(null); renderer.render(final, flat);
   }
   return {
-    size, frame, day, set free(f) { if (f[0] !== free[0] || f[1] !== free[1]) { free = f; dayView = null; } }, get scale() { return scale; }, set scale(x) { scale = x; }, renderer, info: { top, SW, SH, SY },
+    size, frame, get scale() { return scale; }, set scale(x) { scale = x; }, renderer, info: { top, SW, SH, SY },
     screenRect() { const a = new Vector3(-SW / 2, SY + SH / 2, SZ).project(camera), b = new Vector3(SW / 2, SY - SH / 2, SZ).project(camera); return [((a.x + 1) / 2) * vw, ((1 - a.y) / 2) * vh, ((b.x - a.x) / 2) * vw, ((a.y - b.y) / 2) * vh]; },
   };
 }
