@@ -62,7 +62,7 @@ const area = (p) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; ret
 export async function standingWord(word, { height = 2, depth = 1, tracking = 0, family = "Syne", weight = 800 } = {}) {
   await document.fonts.load(`${weight} ${EM}px ${family}`, word);
   const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }), pad = 24;
-  c.width = EM * 1.7; c.height = EM * 1.3;
+  c.width = EM * 1.7; c.height = EM * 1.5;
   const font = () => { g.font = `${weight} ${EM}px ${family}, sans-serif`; g.fillStyle = "#fff"; g.textBaseline = "alphabetic"; };
   font(); const cap = g.measureText("H").actualBoundingBoxAscent, k = height / cap, base = Math.round(EM);
   const out = [], cache = new Map(); let i = 0;
@@ -74,13 +74,15 @@ export async function standingWord(word, { height = 2, depth = 1, tracking = 0, 
       for (let n = 0; n < a.length; n++) a[n] = d[n * 4 + 3];
       const loops = trace(a, c.width, c.height).map((l) => corners(simplify(l, 0.28)).map(([px, py]) => [(px - pad) * k, (base - py) * k]));
       loops.sort((p, q) => Math.abs(area(q)) - Math.abs(area(p)));
-      const v = (l) => l.map((p) => new Vector2(p[0], p[1])), s = new Shape(v(loops[0]));
-      for (const h of loops.slice(1)) if (area(h) < 0 !== area(loops[0]) < 0) s.holes.push(new Path(v(h)));
+      // Separate parts (the dot of an i) become their own shapes; openings go to the smallest part around them.
+      const v = (l) => l.map((p) => new Vector2(p[0], p[1])), out0 = area(loops[0]) < 0, parts = loops.filter((l) => area(l) < 0 === out0), s = parts.map((l) => new Shape(v(l)));
+      const around = (l, [px, py]) => l.reduce((r, [x, y], i) => { const [X, Y] = l[(i + l.length - 1) % l.length]; return (y > py) !== (Y > py) && px < ((X - x) * (py - y)) / (Y - y) + x ? !r : r; }, false);
+      for (const h of loops) if (area(h) < 0 !== out0) { let j = parts.length; while (j-- > 0 && !around(parts[j], h[0])); if (j >= 0) s[j].holes.push(new Path(v(h))); }
       const b = height * 0.018, geo = new ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 2, curveSegments: 1 });
       geo.translate(0, 0, -depth / 2); geo.computeBoundingBox(); cache.set(ch, { geo, loops });
     }
     const { geo, loops } = cache.get(ch); out.push({ ch, x: x * k, geometry: geo, loops });
   }
   const last = out[out.length - 1];
-  return { letters: out, width: last.x + last.geometry.boundingBox.max.x };
+  return { letters: out, width: last.x + last.geometry.boundingBox.max.x, em: EM * k, low: Math.min(...out.map((o) => o.geometry.boundingBox.min.y)), high: Math.max(...out.map((o) => o.geometry.boundingBox.max.y)) };
 }

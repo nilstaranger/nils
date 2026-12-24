@@ -2,7 +2,7 @@ import { WebGLRenderer, Scene, PerspectiveCamera, Mesh, Group, ShaderMaterial, P
 import { standingWord } from "./letters.js";
 import * as S from "./shaders.js";
 
-const W = 12, DEPTH = 1.05, GAP = 0.2; // the name is a 12-unit-wide block, "NILS" on top of "TARANGER"
+const W = 12, DEPTH = 0.75, LIFT = 0.4; // the name is 12 units wide and hovers just above the floor
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const ease = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
@@ -58,14 +58,15 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
   const renderer = new WebGLRenderer({ canvas, context: gl }); renderer.autoClear = false;
 
   // The name
-  const two = await Promise.all([standingWord("TARANGER", { height: 1, depth: 0.1 }), standingWord("NILS", { height: 1, depth: 0.1 })]);
-  const inkW = (w) => { const f = w.letters[0], x0 = f.x + f.geometry.boundingBox.min.x; return [x0, w.width - x0]; };
-  const rows = []; let y = 0;
-  for (let i = 0; i < 2; i++) {
-    const [x0, w] = inkW(two[i]), k = W / w, word = await standingWord(i ? "NILS" : "TARANGER", { height: k, depth: DEPTH });
-    rows.push({ word, x: -W / 2 - x0 * k, y, h: k, loops: word.letters.map((l) => l.loops.map((lp) => lp.map(([px, py]) => [px + l.x - W / 2 - x0 * k, py + y]))) }); y += k + GAP;
+  // Same letters and layout as the headline on the site: Syne 800, two centred lines, 0.9 line height, -0.04em spacing.
+  const T = -0.04, first = await standingWord("Taranger", { height: 1, depth: 0.1, tracking: T }), ink = (w) => { const f = w.letters[0], x0 = f.x + f.geometry.boundingBox.min.x; return [x0, w.width - x0]; }, k = W / ink(first)[1];
+  const rows = []; let y = 0, top = 0;
+  for (const text of ["Taranger", "Nils"]) {
+    const word = await standingWord(text, { height: k, depth: DEPTH, tracking: T }), [x0, w] = ink(word), x = -w / 2 - x0;
+    y = rows.length ? y + word.em * 0.9 : LIFT - word.low; top = Math.max(top, y + word.high);
+    rows.push({ word, x, y, loops: word.letters.map((l) => l.loops.map((lp) => lp.map(([px, py]) => [px + l.x + x, py + y]))) });
   }
-  const top = y - GAP, M = 0.8, box = new Vector4(-W / 2 - M, -M, W + 2 * M, top + 2 * M);
+  const M = 0.9, box = new Vector4(-W / 2 - M, -M, W + 2 * M, top + 2 * M);
 
   const mid = document.createElement("canvas"); mid.width = 160; mid.height = 90; const mg = mid.getContext("2d"); const soft = document.createElement("canvas"); soft.width = 32; soft.height = 18; const sg = soft.getContext("2d");
   sg.fillStyle = "#1a1206"; sg.fillRect(0, 0, 32, 18); const softTex = new CanvasTexture(soft); softTex.colorSpace = NoColorSpace; softTex.generateMipmaps = false; softTex.minFilter = LinearFilter;
@@ -75,7 +76,7 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
   let SZ = -27; const SW = 13, SH = (SW * 9) / 16, SY = SH / 2 + 0.55;
   const u = {
     uSdf: { value: distanceMap(rows, box, small ? 64 : 88) }, uBox: { value: box }, uHalf: { value: DEPTH / 2 }, uTop: { value: top },
-    uSun: { value: new Vector3() }, uSunCol: { value: new Color() }, uSunPow: { value: 1 }, uSunR: { value: 0.06 }, uSunGlow: { value: 1 }, uDay: { value: 0 }, uHaze: { value: 0 }, uTime: { value: 0 }, uGrain: { value: grain(256) },
+    uSun: { value: new Vector3() }, uSunCol: { value: new Color() }, uSunPow: { value: 1 }, uSunR: { value: 0.06 }, uSunGlow: { value: 1 }, uDay: { value: 0 }, uHaze: { value: 0 }, uTime: { value: 0 }, uGlow: { value: 0 }, uNameY: { value: rows[0].y }, uSplit: { value: rows[1].y - 0.12 }, uGrain: { value: grain(256) },
     uFilm: { value: posterTex }, uFilmSoft: { value: softTex }, uScreen: { value: new Vector4(0, SY, SW, SH) }, uScreenZ: { value: SZ }, uOn: { value: 0 },
   };
   const mat = (vertexShader, fragmentShader, o = {}) => new ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, blending: NoBlending, defines: { STEPS: small ? 16 : 24 }, ...o });
@@ -119,7 +120,7 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
   }
 
   const v3 = new Vector3(), at = new Vector3(), ptr = new Vector2(); let n = 0, softAt = -1;
-  function frame({ p, t, wake = 1, fade = 1, watch = 0, px = 0, py = 0 }) {
+  function frame({ p, t, glow = 1, wake = 1, fade = 1, watch = 0, px = 0, py = 0 }) {
     const c = cam(p), a = aim(p), s = sunPath(p), k = look(p), loose = 1 - ease(0.5, 0.9, p);
     ptr.set(px, py); camera.position.set(c[0] + px * 0.5 * loose, c[1] + py * -0.18 * loose, c[2]); at.set(a[0], a[1], a[2]);
     if (watch > 0) { const d = Math.max(SW / 2 / end.th, SH / 2 / end.tv) * 1.02; camera.position.lerp(v3.set(0, SY, SZ + d), watch); at.lerp(v3.set(0, SY, SZ), watch); }
@@ -128,7 +129,7 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
     u.uSun.value.set(s[0] + (px * 0.9 + bob) * loose, Math.max(0.3, s[1] + (bob - py * 0.35) * loose * lerp(0.6, 1, 1 - idle)), s[2]);
     u.uSunPow.value = k[0] * br * wake * (1 - watch * 0.9); u.uSunR.value = k[1] * 0.75; u.uSunCol.value.setRGB(k[2], k[3], k[4]); u.uSunGlow.value = k[5] * br * wake; u.uHaze.value = k[6] * br * wake * (1 - watch); u.uDay.value = k[7] * (1 - watch * 0.9); fu.uExposure.value = k[8];
     sun.position.copy(u.uSun.value); sun.scale.setScalar(k[1] * lerp(0.4, 1, wake)); u.uTime.value = t;
-    u.uOn.value = ease(0.62, 0.84, p); screen.visible = u.uOn.value > 0.0005;
+    u.uGlow.value = glow * (still ? 1 : 1 + 0.035 * Math.sin(t * 1.3) + 0.02 * Math.sin(t * 2.9)) * lerp(1, 0.45, ease(0.6, 0.8, p)) * (1 - watch); u.uOn.value = ease(0.6, 0.82, p); screen.visible = u.uOn.value > 0.0005;
     if (film && film.readyState >= 2 && u.uOn.value > 0 && !still) { if (u.uFilm.value !== filmTex) u.uFilm.value = filmTex; }
     if (u.uOn.value > 0 && (n % 3 === 0 || softAt < 0)) { const src = u.uFilm.value === filmTex ? film : posterTex.image; try { mg.imageSmoothingQuality = sg.imageSmoothingQuality = "high"; mg.drawImage(src, 0, 0, 160, 90); sg.filter = "blur(1px)"; sg.drawImage(mid, 0, 0, 32, 18); softTex.needsUpdate = true; softAt = n; } catch { /* not ready yet */ } }
     v3.copy(u.uSun.value).project(camera); fu.uSunAt.value.set(v3.x * 0.5 + 0.5, v3.y * 0.5 + 0.5); const ahead = at.clone().sub(camera.position).dot(u.uSun.value.clone().sub(camera.position)) > 0;
