@@ -104,7 +104,7 @@ export function buildRoom({ main, work, about, contact, small }) {
     const y0 = main.getBoundingClientRect().top, r = (e) => { const q = e.getBoundingClientRect(); return [q.left, q.top - y0, q.width, q.height]; };
     W = main.clientWidth; vh = innerHeight; const pad = Math.round(vh * 0.4); H = vh + pad * 2;
     for (const f of films) { f.rect = r(f.box); f.info = r(f.el.querySelector(".project-info")); } const w = r(work), a = r(about), c = r(contact), last = Math.max(...films.map((f) => { const q = r(f.el); return q[1] + q[3]; }));
-    end = c[1]; aboutBox = a; wordsBox = r(about.querySelector(".about-content")); dawn = [last + vh * 0.03, a[1] + parseFloat(getComputedStyle(about).paddingTop) * 0.8];
+    end = c[1]; aboutBox = a; wordsBox = r(about.querySelector(".about-content")); const light = a[1] + parseFloat(getComputedStyle(about).paddingTop) * 0.85; dawn = [last - (light - last) * 0.42, light]; // night turns blue behind the last words, and it is day by the first line of About
     const k = (small ? 0.62 : 0.6) * Math.min(1, 1500 / W), X = Math.round(W * k), Y = Math.round(H * k); if (canvas.width !== X || canvas.height !== Y) { canvas.width = X; canvas.height = Y; canvas.style.height = H + "px"; gl.viewport(0, 0, X, Y); }
     const A = films[0].rect, B = films.find((f) => f.rect[1] < A[1] + 5 && f.rect[0] > A[0] + 5)?.rect, pw = B ? B[0] - A[0] : A[2] + 24, ph = Math.round(pw * 0.66);
     gl.uniform2f(U.uRes, X, Y); gl.uniform1f(U.uPx, W / X); gl.uniform4f(U.uPanel, B ? (A[0] + A[2] + B[0]) / 2 : A[0] - 12, A[1] - 34, pw, ph); gl.uniform2f(U.uDawn, dawn[0], dawn[1]);
