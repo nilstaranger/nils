@@ -1,8 +1,8 @@
-import { lightsUp } from "./main.js";
+import { lightsUp, LAND } from "./main.js";
 const root = document.documentElement, $ = (s) => document.querySelector(s), clamp = (x) => Math.min(1, Math.max(0, x)), ease = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 // The lights come up by themselves: `clock` runs from the moment the page is ready. Scrolling then flies on to the first film.
-const REST = 0.29, SHOW = 3.3;
+const REST = LAND, SHOW = 4.2;
 const at = (clock, s) => ({ p: REST * ease(0.35, SHOW, clock) + (1 - REST) * s, wake: ease(0.1, 1.3, clock), fade: ease(0, 0.3, clock), glow: ease(0.2, 1.1, clock) });
 
 async function start() {

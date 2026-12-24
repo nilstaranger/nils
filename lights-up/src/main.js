@@ -3,6 +3,7 @@ import { standingWord } from "./letters.js";
 import * as S from "./shaders.js";
 
 const W = 12, DEPTH = 0.75, LIFT = 0.4; // the name is 12 units wide and hovers just above the floor
+export const LAND = 0.29; // how far along the sun reaches its place as the dot of the i
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const ease = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
@@ -62,10 +63,12 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
   const T = -0.04, first = await standingWord("Taranger", { height: 1, depth: 0.1, tracking: T }), ink = (w) => { const f = w.letters[0], x0 = f.x + f.geometry.boundingBox.min.x; return [x0, w.width - x0]; }, k = W / ink(first)[1];
   const rows = []; let y = 0, top = 0;
   for (const text of ["Taranger", "Nils"]) {
-    const word = await standingWord(text, { height: k, depth: DEPTH, tracking: T }), [x0, w] = ink(word), x = -w / 2 - x0;
+    const word = await standingWord(text, { height: k, depth: DEPTH, tracking: T, undotted: true }), [x0, w] = ink(word), x = -w / 2 - x0;
     y = rows.length ? y + word.em * 0.9 : LIFT - word.low; top = Math.max(top, y + word.high);
     rows.push({ word, x, y, loops: word.letters.map((l) => l.loops.map((lp) => lp.map(([px, py]) => [px + l.x + x, py + y]))) });
   }
+  // The sun is the dot of the i in Nils: as wide as the font's own dot, resting where it would sit.
+  const im = rows[1].word.letters.find((l) => l.dot), dx = rows[1].x + im.x, DR = ((im.dot.x1 - im.dot.x0) / 2) * 0.98, DOT = [dx + (im.dot.x0 + im.dot.x1) / 2, rows[1].y + im.dot.y0 + DR, 0]; top = Math.max(top, DOT[1] + DR);
   const M = 0.9, box = new Vector4(-W / 2 - M, -M, W + 2 * M, top + 2 * M);
 
   const mid = document.createElement("canvas"); mid.width = 160; mid.height = 90; const mg = mid.getContext("2d"); const soft = document.createElement("canvas"); soft.width = 32; soft.height = 18; const sg = soft.getContext("2d");
@@ -76,7 +79,7 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
   let SZ = -27; const SW = 13, SH = (SW * 9) / 16, SY = SH / 2 + 0.55;
   const u = {
     uSdf: { value: distanceMap(rows, box, small ? 64 : 88) }, uBox: { value: box }, uHalf: { value: DEPTH / 2 }, uTop: { value: top },
-    uSun: { value: new Vector3() }, uSunCol: { value: new Color() }, uSunPow: { value: 1 }, uSunR: { value: 0.06 }, uSunGlow: { value: 1 }, uDay: { value: 0 }, uHaze: { value: 0 }, uTime: { value: 0 }, uGlow: { value: 0 }, uNameY: { value: rows[0].y }, uSplit: { value: rows[1].y - 0.12 }, uGrain: { value: grain(256) },
+    uSun: { value: new Vector3() }, uSunCol: { value: new Color() }, uSunPow: { value: 1 }, uSunR: { value: 0.06 }, uSunGlow: { value: 1 }, uDay: { value: 0 }, uHaze: { value: 0 }, uTime: { value: 0 }, uGlow: { value: 0 }, uStreak: { value: 1 }, uNameY: { value: rows[0].y }, uSplit: { value: rows[1].y - 0.12 }, uGrain: { value: grain(256) },
     uFilm: { value: posterTex }, uFilmSoft: { value: softTex }, uScreen: { value: new Vector4(0, SY, SW, SH) }, uScreenZ: { value: SZ }, uOn: { value: 0 },
   };
   const mat = (vertexShader, fragmentShader, o = {}) => new ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, blending: NoBlending, defines: { STEPS: small ? 16 : 24 }, ...o });
@@ -109,10 +112,11 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
       cam = path([[0, -1.6, 0.95, fit * 0.92], [0.14, -0.6, 2.2, fit * 0.98], [0.3, 1.8, 5.2, fit * 1.0], [0.5, -2.2, 4.2, fit * 1.0], [0.7, 0, top + 2.4, fit * 0.44], [0.84, 0, top + 1.5, -2.5], [1, 0, SY + 0.2, SZ + e]]);
       aim = path([[0, 0, cy * 0.9, 0], [0.14, 0, cy * 0.72, 0], [0.3, 0, cy * 0.5, 0], [0.5, 0, cy * 0.8, 0], [0.7, 0, SY * 0.9, -12], [0.84, 0, SY * 0.8, SZ], [1, 0, SY - e * tv * down, SZ]]);
     }
-    sunPath = path([[0, x0, 0.5, -2.2], [0.1, x0 * 0.7, 0.8, -2.9], [0.2, -1.2, 1.5, -4], [0.3, 3.6, 3.3, -5.2], [0.4, 8.6, 5.4, -3.4], [0.5, 12, 4.6, 4.6], [0.64, 13, 5.4, 6.4], [0.8, 9, 9, 6], [1, 5, 12, 2]]);
+    const [X, Y, Z] = DOT; // along the floor behind the name, up behind the i, over the top and down into place
+    sunPath = path([[0, x0, 0.5, -2.2], [0.07, x0 * 0.6, 0.8, -2.9], [0.125, X - 1.3, 1.2, -3.3], [0.17, X, Y - 1.1, -2.9], [0.245, X, Y + 0.42, -1.4], [LAND, X, Y, Z], [1, X, Y, Z]]);
     look = path([ // light: power, size, r, g, b, glow, haze, sky, exposure
-      [0, 3, 0.08, 1, 0.41, 0.125, 9, 0.034, 0.02, 1], [0.1, 7, 0.11, 1, 0.45, 0.15, 10, 0.045, 0.05, 1], [0.2, 26, 0.22, 1, 0.52, 0.2, 12, 0.08, 0.16, 1],
-      [0.3, 84, 0.42, 1, 0.58, 0.25, 14, 0.14, 0.34, 1], [0.4, 150, 0.62, 1, 0.62, 0.28, 16, 0.16, 0.45, 1], [0.5, 135, 0.8, 1, 0.64, 0.31, 18, 0.1, 0.5, 1], [0.64, 84, 0.9, 1, 0.62, 0.3, 18, 0.03, 0.45, 1], [0.8, 26, 0.9, 1, 0.6, 0.3, 18, 0.008, 0.36, 1], [1, 8, 0.9, 1, 0.6, 0.3, 18, 0.003, 0.34, 1]]);
+      [0, 3, 0.08, 1, 0.41, 0.125, 9, 0.034, 0.02, 1], [0.08, 7, 0.11, 1, 0.45, 0.15, 10, 0.045, 0.05, 1], [0.125, 22, DR * 0.55, 1, 0.52, 0.2, 12, 0.08, 0.14, 1],
+      [0.17, 48, DR * 0.8, 1, 0.55, 0.22, 14, 0.1, 0.18, 1], [LAND, 38, DR, 1, 0.58, 0.235, 15, 0.062, 0.16, 1], [0.5, 34, DR, 1, 0.59, 0.24, 15, 0.05, 0.26, 1], [0.64, 20, DR, 1, 0.61, 0.28, 14, 0.03, 0.42, 1], [0.8, 8, DR, 1, 0.6, 0.28, 13, 0.008, 0.36, 1], [1, 2, DR, 1, 0.6, 0.28, 12, 0.003, 0.34, 1]]);
   }
   function size(w, h, dpr) {
     vw = w; vh = h; const r = Math.min(dpr, small ? 1.5 : 1.35) * scale, X = Math.max(2, Math.round(w * r)), Y = Math.max(2, Math.round(h * r));
@@ -121,14 +125,14 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
 
   const v3 = new Vector3(), at = new Vector3(), ptr = new Vector2(); let n = 0, softAt = -1;
   function frame({ p, t, glow = 1, wake = 1, fade = 1, watch = 0, px = 0, py = 0 }) {
-    const c = cam(p), a = aim(p), s = sunPath(p), k = look(p), loose = 1 - ease(0.5, 0.9, p);
+    const c = cam(p), a = aim(p), s = sunPath(p), k = look(p), loose = 1 - ease(0.5, 0.9, p), free = 1 - ease(0.12, LAND * 0.98, p);
     ptr.set(px, py); camera.position.set(c[0] + px * 0.5 * loose, c[1] + py * -0.18 * loose, c[2]); at.set(a[0], a[1], a[2]);
     if (watch > 0) { const d = Math.max(SW / 2 / end.th, SH / 2 / end.tv) * 1.02; camera.position.lerp(v3.set(0, SY, SZ + d), watch); at.lerp(v3.set(0, SY, SZ), watch); }
     camera.lookAt(at); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     const idle = 1 - ease(0.02, 0.2, p), bob = still ? 0 : Math.sin(t * 0.9) * 0.06 + Math.sin(t * 0.53 + 1) * 0.04, br = still ? 1 : 1 + idle * (0.1 * Math.sin(t * 1.7) + 0.05 * Math.sin(t * 4.1 + 2) + 0.03 * Math.sin(t * 9.7));
-    u.uSun.value.set(s[0] + (px * 0.9 + bob) * loose, Math.max(0.3, s[1] + (bob - py * 0.35) * loose * lerp(0.6, 1, 1 - idle)), s[2]);
+    u.uSun.value.set(s[0] + (px * 0.9 + bob) * free, Math.max(0.3, s[1] + (bob - py * 0.35) * free * 0.7), s[2]);
     u.uSunPow.value = k[0] * br * wake * (1 - watch * 0.9); u.uSunR.value = k[1] * 0.75; u.uSunCol.value.setRGB(k[2], k[3], k[4]); u.uSunGlow.value = k[5] * br * wake; u.uHaze.value = k[6] * br * wake * (1 - watch); u.uDay.value = k[7] * (1 - watch * 0.9); fu.uExposure.value = k[8];
-    sun.position.copy(u.uSun.value); sun.scale.setScalar(k[1] * lerp(0.4, 1, wake)); u.uTime.value = t;
+    u.uStreak.value = lerp(1, 0.14, ease(0.19, LAND, p)); /* the words sit there */ sun.position.copy(u.uSun.value); sun.scale.setScalar(k[1] * lerp(0.4, 1, wake)); u.uTime.value = t;
     u.uGlow.value = glow * (still ? 1 : 1 + 0.035 * Math.sin(t * 1.3) + 0.02 * Math.sin(t * 2.9)) * lerp(1, 0.45, ease(0.6, 0.8, p)) * (1 - watch); u.uOn.value = ease(0.6, 0.82, p); screen.visible = u.uOn.value > 0.0005;
     if (film && film.readyState >= 2 && u.uOn.value > 0 && !still) { if (u.uFilm.value !== filmTex) u.uFilm.value = filmTex; }
     if (u.uOn.value > 0 && (n % 3 === 0 || softAt < 0)) { const src = u.uFilm.value === filmTex ? film : posterTex.image; try { mg.imageSmoothingQuality = sg.imageSmoothingQuality = "high"; mg.drawImage(src, 0, 0, 160, 90); sg.filter = "blur(1px)"; sg.drawImage(mid, 0, 0, 32, 18); softTex.needsUpdate = true; softAt = n; } catch { /* not ready yet */ } }

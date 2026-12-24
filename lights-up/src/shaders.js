@@ -5,7 +5,7 @@ uniform sampler2D uSdf; uniform vec4 uBox; uniform float uHalf, uTop;
 uniform vec3 uSun, uSunCol; uniform float uSunPow, uSunR, uDay, uHaze, uTime;
 uniform sampler2D uFilm, uFilmSoft; uniform vec4 uScreen; uniform float uScreenZ, uOn;
 const float PI = 3.14159265; const vec3 SKY0 = vec3(.006,.012,.030);
-uniform sampler2D uGrain; uniform float uGlow, uNameY, uSplit;
+uniform sampler2D uGrain; uniform float uGlow, uNameY, uSplit, uStreak;
 const vec3 BLUE = vec3(.018,.20,1.);
 vec4 grit(vec2 p){ return texture(uGrain, p); }
 float sd(vec2 q){ vec2 u = (q-uBox.xy)/uBox.zw, c = clamp(u, 0., 1.), o = (u-c)*uBox.zw; float d = texture(uSdf, c).r; float l = dot(o,o); return l > 0. ? sqrt(d*d+l) : d; }
@@ -83,7 +83,7 @@ void main(){
   // Polished floor: a soft streak from the light, and dim reflections of the letters and the screen.
   vec3 R = reflect(-V, n); float fr = .035+.75*pow(1.-max(V.y,0.), 5.);
   vec3 Rs = normalize(vec3(R.x, R.y, R.z)); float cosr = max(dot(Rs, L), 0.);
-  col += uSunCol*sh*fr*gloss*E*(pow(cosr, 90.)*2.6+pow(cosr, 900.)*14.);
+  col += uSunCol*sh*fr*gloss*E*(pow(cosr, 90.)*2.6+pow(cosr, 900.)*14.)*uStreak;
   float hide = 1.-seen(vP+vec3(0,.004,0), R, 60., .035+.05*(1.-gloss));
   col += -fr*gloss*hide*col*.8;
   float fd = length(vec2(vP.x-uSun.x, vP.z)); 
