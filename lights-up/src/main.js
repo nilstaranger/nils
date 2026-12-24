@@ -78,7 +78,7 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
     uSun: { value: new Vector3() }, uSunCol: { value: new Color() }, uSunPow: { value: 1 }, uSunR: { value: 0.06 }, uSunGlow: { value: 1 }, uDay: { value: 0 }, uHaze: { value: 0 }, uTime: { value: 0 }, uGrain: { value: grain(256) },
     uFilm: { value: posterTex }, uFilmSoft: { value: softTex }, uScreen: { value: new Vector4(0, SY, SW, SH) }, uScreenZ: { value: SZ }, uOn: { value: 0 },
   };
-  const mat = (vertexShader, fragmentShader, o = {}) => new ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, blending: NoBlending, defines: { STEPS: small ? 14 : 20 }, ...o });
+  const mat = (vertexShader, fragmentShader, o = {}) => new ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, blending: NoBlending, defines: { STEPS: small ? 16 : 24 }, ...o });
   const scene = new Scene(), camera = new PerspectiveCamera(32, 1, 0.05, 260);
   const letters = new Group(), lm = mat(S.letterVert, S.letterFrag);
   for (const r of rows) for (const l of r.word.letters) { const m = new Mesh(l.geometry, lm); m.position.set(r.x + l.x, r.y, 0); letters.add(m); }

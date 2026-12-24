@@ -11,14 +11,14 @@ float sd(vec2 q){ vec2 u = (q-uBox.xy)/uBox.zw, c = clamp(u, 0., 1.), o = (u-c)*
 // How much of a round light of angular width w is visible from p in direction d, up to distance tmax.
 float seen(vec3 p, vec3 d, float tmax, float w){
   float dz = abs(d.z) < 1e-4 ? 1e-4 : d.z, a = (-uHalf-p.z)/dz, b = (uHalf-p.z)/dz;
-  float t = max(min(a,b), 0.), t1 = min(max(a,b), tmax);
+  float jit = JITTER*fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715)))); float t = max(min(a,b), 0.), t1 = min(max(a,b), tmax);
   if (d.y > 1e-4) t1 = min(t1, (uTop+.4-p.y)/d.y);
   if (t1 <= t) return 1.;
-  float v = 1., k = 1./max(length(d.xy), .03), small = (t1-t)*.018+.004;
+  float v = 1., k = 1./max(length(d.xy), .03), small = (t1-t)*.018+.004; t += small*jit*2.;
   for (int i=0;i<STEPS;i++){
     float s = sd(p.xy+d.xy*t); v = min(v, .5+.5*s/max(w*t, .006));
     if (v <= 0. || t >= t1) break;
-    t = min(t+max(s*k*.92, small), t1);
+    t = min(t+max(s*k*(.8+.15*jit), small), t1);
   }
   return smoothstep(0., 1., v);
 }
@@ -36,15 +36,16 @@ vec3 screenLight(vec3 p, vec3 n){
 `;
 
 export const letterVert = `varying vec3 vP, vN; void main(){ vec4 w = modelMatrix*vec4(position,1.); vP = w.xyz; vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*w; }`;
-export const letterFrag = common + /* glsl */ `
+export const letterFrag = `#define JITTER 0.
+` + common + /* glsl */ `
 varying vec3 vP, vN;
 void main(){
   vec3 n = normalize(vN), V = cameraPosition-vP; float len = length(V); V /= len;
-  if (abs(n.z) < .3) { float e = .075; vec2 g = vec2(sd(vP.xy+vec2(e,0))-sd(vP.xy-vec2(e,0)), sd(vP.xy+vec2(0,e))-sd(vP.xy-vec2(0,e))); if (dot(g,g) > 1e-6) { g = normalize(g); if (dot(g, n.xy) > .5) n = normalize(vec3(g*length(n.xy), n.z)); } }
+  if (abs(n.z) < .3) { float e = .075; vec2 g = vec2(sd(vP.xy+vec2(e,0))-sd(vP.xy-vec2(e,0)), sd(vP.xy+vec2(0,e))-sd(vP.xy-vec2(0,e))); if (dot(g,g) > 4e-4) { g = normalize(g); float k = smoothstep(.1, .6, dot(g, normalize(n.xy))); n = normalize(vec3(mix(normalize(n.xy), g, k)*max(length(n.xy), .7), n.z)); } }
   vec2 gp = abs(n.z) > .5 ? vP.xy : abs(n.x) > abs(n.y) ? vP.zy : vP.xz; float grain = grit(gp*.21+.3).r, fine = grit(gp*1.7).b;
   vec3 alb = vec3(.62,.6,.57)*(.82+.22*grain+.07*fine);
   vec3 L = uSun-vP; float d = length(L); L /= d; float nl = max(dot(n,L), 0.), E = uSunPow/(d*d+.15);
-  float sh = nl > 0. ? seen(vP+n*.03, L, d, uSunR/d) : 0.;
+  float sh = nl > 0. ? seen(vP+n*.085+L*.05, L, d, uSunR/d) : 0.;
   vec3 H = normalize(L+V); float sp = pow(max(dot(n,H),0.), 38.)*.55*(.7+.6*grain);
   vec3 col = uSunCol*E*sh*(alb*nl/PI*1.9+sp*nl);
   // Light bounced back off the lit floor, strongest low down, and the first blue of the sky.
@@ -56,7 +57,8 @@ void main(){
   gl_FragColor = vec4(col, -airlight(cameraPosition, -V, len)-1e-4);
 }`;
 
-export const floorFrag = common + /* glsl */ `
+export const floorFrag = `#define JITTER 1.
+` + common + /* glsl */ `
 varying vec3 vP, vN;
 void main(){
   vec3 V = cameraPosition-vP; float len = length(V); V /= len;
@@ -89,7 +91,8 @@ void main(){
   gl_FragColor = vec4(col, airlight(cameraPosition, -V, len)+1e-4);
 }`;
 
-export const skyFrag = common + /* glsl */ `
+export const skyFrag = `#define JITTER 0.
+` + common + /* glsl */ `
 varying vec3 vP, vN;
 void main(){
   vec3 rd = normalize(vP-cameraPosition); float h = max(rd.y, 0.);
@@ -99,7 +102,8 @@ void main(){
 
 export const sunFrag = `precision highp float; varying vec3 vP, vN; uniform vec3 uSunCol; uniform float uSunGlow; void main(){ float f = max(dot(normalize(vN), normalize(cameraPosition-vP)), 0.); gl_FragColor = vec4(mix(uSunCol, vec3(1.,.93,.82), .35+.5*f)*uSunGlow*(.35+.65*f), 1.); }`;
 
-export const screenFrag = common + /* glsl */ `
+export const screenFrag = `#define JITTER 0.
+` + common + /* glsl */ `
 varying vec3 vP, vN; varying vec2 vUv;
 void main(){
   vec2 u = vUv; float len = length(cameraPosition-vP); vec3 rd = normalize(vP-cameraPosition);
