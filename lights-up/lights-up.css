@@ -10,6 +10,18 @@
 .lights-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .lights-intro, .lights-film { position: absolute; z-index: 2; opacity: 0; }
+/* While the 3D is still loading: the role and buttons come in by themselves, and after two seconds a plain version of the name too. */
+.lights-up:not(.lights-ready) .lights-intro { animation: lights-in .6s .35s both; }
+.lights-plain { position: absolute; z-index: 1; inset: auto 0 47%; margin: 0; text-align: center; font: 800 9.7vw/.9 var(--font-display); letter-spacing: -.04em; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
+@media (max-aspect-ratio: 1/1) { .lights-plain { bottom: 59%; font-size: 12vw; } }
+.lights-plain span { display: block; }
+.lights-plain span + span { color: var(--accent-bright); }
+.lights-up:not(.lights-ready) .lights-plain { animation: lights-in .8s 2s both; }
+@keyframes lights-in { from { opacity: 0; } to { opacity: 1; } }
+/* The films' pictures wait until the opening has loaded */
+.lights-up:not(.posters) .projects-stack .video-facade { background-image: none !important; }
+/* Where "See work" lands: in front of The Sun */
+.lights-spot { position: absolute; left: 0; top: calc(100% - 100vh); top: calc(100% - 100lvh); width: 1px; height: 1px; }
 .lights-intro { inset: auto 0 calc(100lvh - 100svh + 6svh); display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 1.25rem; }
 .lights-intro .hero-role { margin-bottom: 1.5rem; }
 .lights-hint { margin-top: 1.75rem; font-size: .8rem; letter-spacing: .04em; color: var(--text-muted); }

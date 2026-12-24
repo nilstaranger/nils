@@ -68,7 +68,8 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
   const mid = document.createElement("canvas"); mid.width = 160; mid.height = 90; const mg = mid.getContext("2d"); const soft = document.createElement("canvas"); soft.width = 32; soft.height = 18; const sg = soft.getContext("2d");
   sg.fillStyle = "#1a1206"; sg.fillRect(0, 0, 32, 18); const softTex = new CanvasTexture(soft); softTex.colorSpace = NoColorSpace; softTex.generateMipmaps = false; softTex.minFilter = LinearFilter;
   const filmTex = film ? new VideoTexture(film) : new Texture(); filmTex.colorSpace = NoColorSpace; filmTex.generateMipmaps = false; filmTex.minFilter = LinearFilter;
-  const posterTex = await new TextureLoader().loadAsync(poster).catch(() => softTex); posterTex.colorSpace = NoColorSpace; posterTex.minFilter = LinearFilter; posterTex.generateMipmaps = false;
+  // The film's picture isn't seen until the visitor scrolls, so the lights don't wait for it.
+  let posterTex = softTex; new TextureLoader().loadAsync(poster).then((x) => { x.colorSpace = NoColorSpace; x.minFilter = LinearFilter; x.generateMipmaps = false; if (u.uFilm.value === posterTex) u.uFilm.value = x; posterTex = x; softAt = -1; }).catch(() => {});
 
   let SZ = -27; const SW = 13, SH = (SW * 9) / 16, SY = SH / 2 + 0.55;
   const u = {

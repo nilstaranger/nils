@@ -97,6 +97,9 @@ export function buildRoom({ main, work, about, contact, small }) {
     box.addEventListener("click", () => { if (playing !== f) { playing = f; f.loop = null; quiet = false; } }, true);
     return f;
   });
+  // YouTube and Vimeo films say when they start and stop (see the end of index.html)
+  main.addEventListener("film-start", (e) => { const f = films.find((x) => x.box.contains(e.target)); if (f) { playing = f; quiet = false; } });
+  main.addEventListener("film-stop", (e) => { if (playing?.box.contains(e.target)) quiet = true; });
   let hot = null, playing = null, quiet = false, held = 1; // held: how much the rest of the room dims
 
   let W = 0, H = 0, vh = 0, top = -1e9, t = 0, dirty = true, dawn = [1e6, 1e6 + 1], aboutBox = null, wordsBox = null, end = 1e6, lastSlide = -1, tickN = 0;
@@ -117,7 +120,7 @@ export function buildRoom({ main, work, about, contact, small }) {
     t += dt; tickN++; let live = false;
     if (playing) {
       const v = playing.box.querySelector("video:not(.film-loop)"), r = playing.rect, inView = Math.min(scroll + vh, r[1] + r[3]) - Math.max(scroll, r[1]) > Math.min(vh, r[3]) * 0.45;
-      if (v && !v.dataset.lit) { v.dataset.lit = 1; for (const e of ["pause", "ended"]) v.addEventListener(e, () => (quiet = true)); v.addEventListener("play", () => { quiet = false; playing = films.find((f) => f.box.contains(v)); }); }
+      if (v && !v.dataset.lit) { v.dataset.lit = 1; for (const e of ["pause", "ended"]) v.addEventListener(e, () => { if (playing?.box.contains(v)) quiet = true; }); v.addEventListener("play", () => { quiet = false; playing = films.find((f) => f.box.contains(v)); }); }
       held += ((inView && !quiet ? 0.10 : 1) - held) * (1 - Math.exp(-dt * 3.2)); if (v && !v.paused && v.readyState > 1 && tickN % 2 === 0) { playing.show(v); live = true; }
     } else held = 1;
     const down = held < 0.985;
@@ -134,7 +137,7 @@ export function buildRoom({ main, work, about, contact, small }) {
       }
     }
     // The canvas is glued to the page and taller than the window, so nothing slides while scrolling. It only moves on when an edge gets near.
-    const pad = (H - vh) / 2; let want = Math.round(scroll - pad); want = Math.min(want, Math.round(end + 60 - H)); if (Math.abs(want - top) > pad * 0.6 || exact) { if (want !== top) { top = want; canvas.style.transform = `translateY(${top}px)`; dirty = true; } }
+    const pad = (H - vh) / 2; const low = Math.round(end + 60 - H), want = Math.min(Math.round(scroll - pad), low); if (Math.abs(want - top) > pad * 0.6 || want === low || exact) { if (want !== top) { top = want; canvas.style.transform = `translateY(${top}px)`; dirty = true; } }
     const sunny = scroll + vh > dawn[0], slide = clamp((scroll + vh - aboutBox[1]) / (aboutBox[3] + vh)); if (sunny && (Math.abs(slide - lastSlide) > 0.0008 || tickN % 2 === 0)) { lastSlide = slide; dirty = true; }
     if (!dirty && !live) return; dirty = false;
     const near = films.filter((f) => f.lit > 0.003).map((f) => [f, Math.max(0, f.rect[1] - (scroll + vh), scroll - f.rect[1] - f.rect[3])]).sort((a, b) => a[1] - b[1]).slice(0, MAX).map((x) => x[0]);

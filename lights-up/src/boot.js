@@ -16,7 +16,9 @@ async function start() {
   const t0 = performance.now();
   try { show = await lightsUp({ canvas, film: loop, poster: section.dataset.poster, small }); room = buildRoom({ main, work, about, contact, small }); }
   catch (e) { console.warn("Opening not available:", e.message); $(".room")?.remove(); document.querySelectorAll(".film-loop").forEach((v) => v.remove()); root.classList.remove("lights-up"); return; }
-  root.classList.add("lights-ready");
+  // On a slow connection the role, the buttons and a plain version of the name are already showing: carry on from there.
+  const plain = $(".lights-plain"), early = +getComputedStyle(intro).opacity || 0; plain.style.opacity = getComputedStyle(plain).opacity; intro.style.opacity = early;
+  root.classList.add("lights-ready", "posters"); requestAnimationFrame(() => requestAnimationFrame(() => (plain.style.opacity = 0)));
 
   // One 3D canvas serves both ends of the page: it hangs in the opening, and moves down to Contact when that comes near.
   let place3d = stage, w = 0, h = 0;
@@ -38,7 +40,7 @@ async function start() {
     if ((clock > 1.5 || s > 0) && !loop.src) { loop.src = section.dataset.loop; loop.preload = "auto"; loop.load(); }
     if (loop.src && !held) { if (on && !watching && loop.paused) loop.play().catch(() => {}); else if (!on && !loop.paused) loop.pause(); }
     show.frame({ ...now, t, watch: ease(0, 1, watch), px, py });
-    const a = (1 - ease(0.03, 0.26, s)) * ease(0.5, 1.2, clock), b = ease(0.86, 0.98, p) * (1 - ease(0, 0.35, watch));
+    const a = (1 - ease(0.03, 0.26, s)) * Math.max(early, ease(0.5, 1.2, clock)), b = ease(0.86, 0.98, p) * (1 - ease(0, 0.35, watch));
     intro.style.opacity = a; intro.inert = a < 0.3; words.style.opacity = b; words.style.transform = `translateY(${(1 - ease(0.86, 0.98, p)) * 24}px)`; words.inert = b < 0.5; stage.style.setProperty("--leave", ease(0.8, 0.98, p));
   }
   const dayNav = () => { const y = main.getBoundingClientRect().top + room.dayAt(); nav.classList.toggle("nav--day", y < 30); };

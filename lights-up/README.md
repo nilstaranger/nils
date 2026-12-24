@@ -11,6 +11,12 @@ The page is one move: darkness, the sun rises into the name, the films light a d
 - The name copies the site's headline (Syne 800, same layout and colours); its blue glow is `BLUE`, `halo` and `uGlow` in `src/shaders.js`.
 - To photograph or film it: `sun-app/film/remotion/film-site.mjs` in Productions. To test it like a visitor (scroll, See work, Play, Close): `visit-site.mjs` beside it.
 
+## Loading, sharing and playing
+- The role and buttons show within half a second of the styles arriving; a plain copy of the name joins them if the 3D takes over two seconds. The films' pictures wait for the opening (`posters` class).
+- `share.jpg` (1200x630) is the picture shown when the link is shared. It is the opening at rest with the role under it.
+- One film plays at a time, YouTube and Vimeo included (script at the end of `index.html`).
+- After changing `home.css`, `lights-up.css` or `lights-up.js`, raise the `?v=` number in `index.html` so returning visitors get the new file.
+
 ## Styles and fonts
 - `home.css` is the home page's own style file, and `lights-up.css` sits on top of it. `styles.css` is now used only by the Harness page: leave it alone so that page doesn't change.
 - Syne and Outfit are kept in `fonts/` (SIL Open Font License), so the page never waits for Google's font service.

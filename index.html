@@ -12,23 +12,28 @@
         content="Director and creative producer in Los Angeles. Launch films, explainers, brand films, and documentaries.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://nilstaranger.com/">
-    <meta property="og:image" content="https://nilstaranger.com/profile.jpg">
+    <meta property="og:image" content="https://nilstaranger.com/share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The name Nils Taranger in glowing blue letters, with the sun as the dot of the i. Director &amp; Creative Producer.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Nils Taranger | Director &amp; Creative Producer">
     <meta name="twitter:description"
         content="Director and creative producer in Los Angeles. Launch films, explainers, brand films, and documentaries.">
-    <meta name="twitter:image" content="https://nilstaranger.com/profile.jpg">
+    <meta name="twitter:image" content="https://nilstaranger.com/share.jpg">
     <link rel="canonical" href="https://nilstaranger.com/">
     <link rel="preload" href="fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="home.css?v=2">
     <link rel="icon" type="image/png" href="favicon.png">
-    <link rel="stylesheet" href="lights-up/lights-up.css">
+    <link rel="stylesheet" href="lights-up/lights-up.css?v=2">
     <script>
         // The 3D opening, unless the visitor asked for less motion or data, or the browser can't draw it. Then the simple opening shows instead.
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !(navigator.connection && navigator.connection.saveData) && document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('lights-up');
+        // The films' pictures load once the opening has, or as soon as the visitor scrolls.
+        (() => { const go = () => document.documentElement.classList.add('posters'); addEventListener('scroll', go, { once: true, passive: true }); setTimeout(go, 8000); })();
     </script>
-    <script src="lights-up/lights-up.js" defer></script>
+    <script src="lights-up/lights-up.js?v=2" defer fetchpriority="high" onerror="document.documentElement.classList.remove('lights-up')"></script>
 </head>
 
 <body>
@@ -44,13 +49,15 @@
     </nav>
 
     <header class="lights" data-poster="the-sun/poster.jpg" data-loop="lights-up/the-sun-loop.mp4" data-film="the-sun/film.mp4">
+        <span id="the-sun" class="lights-spot"></span>
         <div class="lights-stage">
             <h1 class="lights-name">Nils Taranger</h1>
+            <p class="lights-plain" aria-hidden="true"><span>Nils</span><span>Taranger</span></p>
             <canvas class="lights-canvas" aria-hidden="true"></canvas>
             <div class="lights-intro">
                 <p class="hero-role">Director &amp; Creative Producer</p>
                 <div class="hero-actions">
-                    <a class="btn btn-primary" href="#work">See work <span class="btn-arrow" aria-hidden="true">→</span></a>
+                    <a class="btn btn-primary" href="#the-sun">See work <span class="btn-arrow" aria-hidden="true">→</span></a>
                     <a class="btn btn-secondary" href="#contact">Contact</a>
                 </div>
                 <p class="lights-hint" aria-hidden="true">Scroll for the films</p>
@@ -60,7 +67,7 @@
                     <p class="project-meta">Launch film · Made with AI</p>
                     <h2 class="project-title">The Sun</h2>
                 </div>
-                <p class="project-description">I produced this launch film for a made-up app that runs the actual Sun. I used Claude, Figma, Three.js, Blender, and Remotion to create the product design, animation, music, and sound.</p>
+                <p class="project-description">I directed and produced this launch film for a made-up app that runs the actual Sun. I used Claude, Figma, Three.js, Blender, and Remotion to create the product design, animation, music, and sound.</p>
                 <button type="button" class="btn btn-primary">Play film</button>
             </div>
             <div class="lights-player" hidden>
@@ -115,7 +122,7 @@
                         <div class="project-info">
                             <p class="project-meta">Launch film · Made with AI</p>
                             <h3 class="project-title">The Sun</h3>
-                            <p class="project-description">I produced this launch film for a made-up app that runs the actual Sun. I used Claude, Figma, Three.js, Blender, and Remotion to create the product design, animation, music, and sound.</p>
+                            <p class="project-description">I directed and produced this launch film for a made-up app that runs the actual Sun. I used Claude, Figma, Three.js, Blender, and Remotion to create the product design, animation, music, and sound.</p>
                         </div>
                     </article>
 
@@ -141,7 +148,7 @@
                         <div class="project-info">
                             <p class="project-meta">Launch film · Made with AI</p>
                             <h3 class="project-title">Topcopy</h3>
-                            <p class="project-description">I produced this launch film for a made-up software company. I used Claude, Blender, Three.js, and Remotion to create the 3D animation, product design, music, and sound.</p>
+                            <p class="project-description">I directed and produced this launch film for a made-up software company. I used Claude, Blender, Three.js, and Remotion to create the 3D animation, product design, music, and sound.</p>
                         </div>
                     </article>
 
@@ -202,7 +209,7 @@
                         <div class="project-info">
                             <p class="project-meta">Explainer short · Made with AI</p>
                             <h3 class="project-title">The Sun Shouldn't Shine</h3>
-                            <p class="project-description">I produced this explainer short about why the Sun shines. I used Claude, Blender, Qwen3-TTS, and Remotion to create the 3D animation, narration, and sound.</p>
+                            <p class="project-description">I directed and produced this explainer short about why the Sun shines. I used Claude, Blender, Qwen3-TTS, and Remotion to create the 3D animation, narration, and sound.</p>
                         </div>
                     </article>
 
@@ -294,7 +301,7 @@
                 <div class="about-grid">
                     <div class="about-image reveal">
                         <div class="image-frame">
-                            <img src="profile.jpg" width="576" height="576" alt="Portrait of Nils Taranger">
+                            <img src="profile.jpg" loading="lazy" width="576" height="576" alt="Portrait of Nils Taranger">
                         </div>
                     </div>
                     <div class="about-content reveal">
@@ -315,6 +322,7 @@
                 <div class="section-header centered">
                     <span class="section-eyebrow">Contact</span>
                     <h2 class="section-title">Let’s Connect</h2>
+                    <p class="contact-place">Based in Los Angeles</p>
                 </div>
                 <div class="contact-content">
                     <a href="mailto:nils@nilstaranger.com" class="contact-email">
@@ -386,10 +394,50 @@
             }
             if (provider === 'youtube') {
                 const startParam = start && /^\d+$/.test(start) ? `&start=${start}` : '';
-                return `<div class="video-wrapper"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${startParam}" title="${safe}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+                return `<div class="video-wrapper"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${startParam}" title="${safe}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
             }
             return `<div class="video-wrapper"><iframe src="https://player.vimeo.com/video/${id}?autoplay=1" title="${safe}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
         }
+
+        // One film at a time: starting any film pauses the others, including the YouTube and Vimeo ones.
+        let current = null;
+        const players = () => [...document.querySelectorAll('.project-video iframe')];
+        const tell = (frame, message) => {
+            const origin = new URL(frame.src).origin;
+            try { frame.contentWindow.postMessage(JSON.stringify(message), origin); } catch { /* still loading */ }
+        };
+        const pausePlayer = (frame) => tell(frame, frame.src.includes('vimeo') ? { method: 'pause' } : { event: 'command', func: 'pauseVideo', args: [] });
+        const stopOthers = () => {
+            document.querySelectorAll('video:not(.film-loop)').forEach((v) => { if (v !== current && !v.paused) v.pause(); });
+            players().forEach((f) => { if (f !== current) pausePlayer(f); });
+        };
+        document.addEventListener('play', (e) => {
+            if (e.target.classList.contains('film-loop')) return;
+            current = e.target;
+            stopOthers();
+        }, true);
+        document.addEventListener('load', (e) => {
+            if (e.target.matches?.('.project-video iframe') && !e.target.src.includes('vimeo')) tell(e.target, { event: 'listening', id: 1 });
+        }, true);
+        window.addEventListener('message', (e) => {
+            const frame = players().find((f) => f.contentWindow === e.source);
+            if (!frame) return;
+            let m = e.data;
+            if (typeof m === 'string') { try { m = JSON.parse(m); } catch { return; } }
+            if (m?.event === 'ready') ['play', 'pause', 'ended'].forEach((value) => tell(frame, { method: 'addEventListener', value }));
+            const state = m?.event === 'play' ? 1 : m?.event === 'pause' || m?.event === 'ended' ? 2 : /Delivery$/.test(m?.event || '') ? m.info?.playerState : undefined;
+            if (state === 1 && !frame.isOn) {
+                // A film that was still loading when another was started stays paused.
+                if (!frame.hasPlayed && current !== frame) { frame.hasPlayed = true; pausePlayer(frame); return; }
+                frame.isOn = frame.hasPlayed = true;
+                current = frame;
+                stopOthers();
+                frame.dispatchEvent(new Event('film-start', { bubbles: true }));
+            } else if ((state === 2 || state === 0) && frame.isOn) {
+                frame.isOn = false;
+                frame.dispatchEvent(new Event('film-stop', { bubbles: true }));
+            }
+        });
 
         document.querySelectorAll('.video-facade').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -397,6 +445,8 @@
                 const frame = btn.parentElement;
                 frame.innerHTML = embedHtml(btn.dataset.provider, btn.dataset.id, title, btn.dataset.start, btn.dataset.poster);
                 const video = frame.querySelector('video');
+                current = video || frame.querySelector('iframe');
+                stopOthers();
                 if (video) {
                     video.focus();
                     video.play().catch(() => {});
