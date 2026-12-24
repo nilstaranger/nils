@@ -5,7 +5,7 @@ uniform sampler2D uSdf; uniform vec4 uBox; uniform float uHalf, uTop;
 uniform vec3 uSun, uSunCol; uniform float uSunPow, uSunR, uDay, uHaze, uTime;
 uniform sampler2D uFilm, uFilmSoft; uniform vec4 uScreen; uniform float uScreenZ, uOn;
 const float PI = 3.14159265; const vec3 SKY0 = vec3(.006,.012,.030);
-uniform sampler2D uGrain; uniform float uGlow, uNameY, uSplit, uStreak;
+uniform sampler2D uGrain; uniform float uGlow, uNameY, uSplit, uStreak, uSet;
 const vec3 BLUE = vec3(.018,.20,1.);
 vec4 grit(vec2 p){ return texture(uGrain, p); }
 float sd(vec2 q){ vec2 u = (q-uBox.xy)/uBox.zw, c = clamp(u, 0., 1.), o = (u-c)*uBox.zw; float d = texture(uSdf, c).r; float l = dot(o,o); return l > 0. ? sqrt(d*d+l) : d; }
@@ -55,6 +55,8 @@ void main(){
   float sh = nl > 0. ? seen(vP+n*.085+L*.05, L, d, uSunR/d) : 0.;
   vec3 H = normalize(L+V); float sp = pow(max(dot(n,H),0.), 38.)*.55*(.7+.6*grain);
   vec3 col = uSunCol*E*sh*(alb*nl/PI*1.9+sp*nl);
+  // Once the sun is the dot, it sits level with the letters: warm light close by, fading along the name, with no hard patches.
+  if (uSet > 0.) { float hug = 1./(1.+d*d*1.5); col = mix(col, uSunCol*alb*uSunPow*(.4+.6*nl)*hug*hug*(1.-smoothstep(.55, .95, n.z))*.45, uSet); }
   // Light bounced back off the lit floor, strongest low down, and the first blue of the sky.
   float fd = length(vec2(vP.x-uSun.x, vP.z-uSun.z)), fl = uSunPow*.03*max(uSun.y,.1)/(fd*fd+uSun.y*uSun.y+1.);
   col += uSunCol*alb*fl*(.65-.35*n.y)*exp(-vP.y*.45)*(n.z > .5 ? smoothstep(-6., 5., uSun.z)*.8+.2 : 1.);
