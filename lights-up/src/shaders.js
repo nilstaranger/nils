@@ -1,3 +1,7 @@
+// Dark gold looks brown. So sunlight stays gold where it is strong, close to the sun, and turns to the page's own deep blue as it fades.
+const dusk = /* glsl */ `uniform vec3 uDusk; uniform vec2 uTurn;
+vec3 dusk(vec3 c, float reach){ float l = dot(c, vec3(.3,.55,.15)); return mix(c, l*uDusk, 1.-smoothstep(uTurn.x, uTurn.y, l*reach)); }
+`;
 // The letters are one flat drawing pushed into depth, so a ray only has to be followed through that drawing.
 export const common = /* glsl */ `
 precision highp float;
@@ -76,7 +80,7 @@ void main(){
 }`;
 
 export const floorFrag = `#define JITTER 1.
-` + common + /* glsl */ `
+` + common + dusk + /* glsl */ `
 varying vec3 vP, vN;
 void main(){
   vec3 V = cameraPosition-vP; float len = length(V); V /= len;
@@ -94,6 +98,7 @@ void main(){
   col += -fr*gloss*hide*col*.8;
   float fd = length(vec2(vP.x-uSun.x, vP.z)); 
   col += hide*fr*gloss*uSunCol*uSunPow*.012*smoothstep(-2., 6., uSun.z)/(1.+dot(uSun,uSun)*.02);
+  col = dusk(col, .5);
   if (uOn > .001) {
     float t = (uScreenZ-vP.z)/(abs(R.z) < 1e-4 ? -1e-4 : R.z); vec3 h = vP+R*t; vec2 u = vec2((h.x-uScreen.x)/uScreen.z, (h.y-uScreen.y)/uScreen.w)+.5;
     if (t > 0.) {
@@ -153,11 +158,11 @@ void main(){
 }`;
 export const finalFrag = /* glsl */ `
 precision highp float; varying vec2 vUv; uniform sampler2D uScene, uShaft; uniform vec3 uSunCol; uniform float uHaze, uExposure, uFrame, uAspect, uFade, uVignette; uniform vec2 uPx;
-float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+` + dusk + /* glsl */ `float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 vec3 film(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
 void main(){
   vec4 s = texture2D(uScene, vUv); float sh = 0.; for(int i=0;i<4;i++){ vec2 o = vec2(i<2?-1.:1., (i==0||i==2)?-1.:1.); sh += texture2D(uShaft, vUv+o*uPx*1.5).r*.25; }
-  float air = abs(s.a)*uHaze; vec3 col = max(s.rgb, 0.)+uSunCol*air*mix(.12, 1., sh*sh);
+  float air = abs(s.a)*uHaze; vec3 col = max(s.rgb, 0.)+dusk(uSunCol*air*mix(.12, 1., sh*sh), 1.);
   col *= uExposure; vec2 q = (vUv-.5)*vec2(min(uAspect,1.6)/1.6, 1.); col *= 1.-uVignette*smoothstep(.25,.95,length(q)*1.25);
   col = film(col); col = mix(col*12.92, 1.055*pow(max(col,1e-5), vec3(1./2.4))-.055, step(.0031308, col));
   float g = hash(gl_FragCoord.xy+fract(uFrame*.137)*311.)-.5; col += g*(.012+.022*sqrt(max(col.g,0.)))*.75;

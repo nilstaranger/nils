@@ -79,7 +79,7 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
   let SZ = -27; const SW = 13, SH = (SW * 9) / 16, SY = SH / 2 + 0.55;
   const u = {
     uSdf: { value: distanceMap(rows, box, small ? 64 : 88) }, uBox: { value: box }, uHalf: { value: DEPTH / 2 }, uTop: { value: top },
-    uSun: { value: new Vector3() }, uSunCol: { value: new Color() }, uSunPow: { value: 1 }, uSunR: { value: 0.06 }, uSunGlow: { value: 1 }, uDay: { value: 0 }, uHaze: { value: 0 }, uTime: { value: 0 }, uGlow: { value: 0 }, uNameUp: { value: 1.6 }, uHalo: { value: 0.5 }, uBrand: { value: brandBlue() }, uRes: { value: new Vector2(1, 1) }, uLit: { value: 0 }, uStreak: { value: 1 }, uSet: { value: 0 }, uNameY: { value: rows[0].y }, uSplit: { value: rows[1].y - 0.12 }, uGrain: { value: grain() },
+    uSun: { value: new Vector3() }, uSunCol: { value: new Color() }, uSunPow: { value: 1 }, uSunR: { value: 0.06 }, uSunGlow: { value: 1 }, uDay: { value: 0 }, uHaze: { value: 0 }, uTime: { value: 0 }, uGlow: { value: 0 }, uNameUp: { value: 1.6 }, uHalo: { value: 0.5 }, uBrand: { value: brandBlue() }, uRes: { value: new Vector2(1, 1) }, uLit: { value: 0 }, uDusk: { value: new Vector3(0.22, 0.38, 0.92) }, uTurn: { value: new Vector2(0.015, 0.21) }, uStreak: { value: 1 }, uSet: { value: 0 }, uNameY: { value: rows[0].y }, uSplit: { value: rows[1].y - 0.12 }, uGrain: { value: grain() },
     uFilm: { value: posterTex }, uFilmSoft: { value: softTex }, uScreen: { value: new Vector4(0, SY, SW, SH) }, uScreenZ: { value: SZ }, uOn: { value: 0 },
   };
   const mat = (vertexShader, fragmentShader, o = {}) => new ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, blending: NoBlending, defines: { STEPS: small ? 16 : 24 }, ...o });
@@ -95,7 +95,7 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
   // Finish: haze with light shafts, film curve, a little grain
   const tri = new BufferGeometry(); tri.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   const flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1), rt = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: 4 }), half = new WebGLRenderTarget(4, 4, { depthBuffer: false });
-  const fu = { uScene: { value: rt.texture }, uShaft: { value: half.texture }, uSunAt: { value: new Vector2() }, uSunIn: { value: 1 }, uFrame: { value: 0 }, uSunCol: u.uSunCol, uHaze: u.uHaze, uExposure: { value: 1 }, uAspect: { value: 1 }, uPx: { value: new Vector2() }, uFade: { value: 0 }, uVignette: { value: 0.55 } };
+  const fu = { uScene: { value: rt.texture }, uShaft: { value: half.texture }, uSunAt: { value: new Vector2() }, uSunIn: { value: 1 }, uFrame: { value: 0 }, uSunCol: u.uSunCol, uHaze: u.uHaze, uExposure: { value: 1 }, uAspect: { value: 1 }, uPx: { value: new Vector2() }, uFade: { value: 0 }, uVignette: { value: 0.55 }, uDusk: u.uDusk, uTurn: u.uTurn };
   const quad = (fragmentShader) => { const s = new Scene(), q = new Mesh(tri, new ShaderMaterial({ uniforms: fu, vertexShader: S.quadVert, fragmentShader, depthTest: false, depthWrite: false, blending: NoBlending, defines: { SHAFTS: small ? 12 : 18 } })); q.frustumCulled = false; s.add(q); return s; };
   const shaft = quad(S.shaftFrag), final = quad(S.finalFrag);
 
