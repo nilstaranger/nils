@@ -12,7 +12,8 @@ const float PI = 3.14159265; const vec3 SKY0 = vec3(.006,.012,.030);
 uniform sampler2D uGrain; uniform float uNameUp, uHalo, uGlow, uNameY, uSplit, uStreak, uSet;
 const vec3 BLUE = vec3(.018,.20,1.);
 vec4 grit(vec2 p){ return texture(uGrain, p); }
-float sd(vec2 q){ vec2 u = (q-uBox.xy)/uBox.zw, c = clamp(u, 0., 1.), o = (u-c)*uBox.zw; float d = texture(uSdf, c).r; float l = dot(o,o); return l > 0. ? sqrt(d*d+l) : d; }
+float sd(vec2 q){ vec2 u = (q-uBox.xy)/uBox.zw, c = clamp(u, 0., 1.), o = (u-c)*uBox.zw; float d = texture(uSdf, c).r; return sqrt(d*d+dot(o,o)); } // distance to the nearest letter edge, the same inside and out
+float outside(vec2 q){ vec2 u = (q-uBox.xy)/uBox.zw; return any(lessThan(u, vec2(0.))) || any(greaterThan(u, vec2(1.))) ? sd(q) : texture(uSdf, u).r; } // below zero inside a letter
 // How much of a round light of angular width w is visible from p in direction d, up to distance tmax.
 float seen(vec3 p, vec3 d, float tmax, float w){
   float dz = abs(d.z) < 1e-4 ? 1e-4 : d.z, a = (-uHalf-p.z)/dz, b = (uHalf-p.z)/dz;
@@ -81,7 +82,7 @@ void main(){
 
 export const floorFrag = `#define JITTER 1.
 ` + common + dusk + /* glsl */ `
-varying vec3 vP, vN;
+varying vec3 vP, vN; uniform vec3 uBrandLow, uNilsLow;
 void main(){
   vec3 V = cameraPosition-vP; float len = length(V); V /= len;
   float big = grit(vP.xz*.021+.13).r, mid = grit(vP.xz*.13+.4).g, fine = grit(vP.xz*.9).b;
@@ -110,9 +111,14 @@ void main(){
   }
   // The name lights the floor, and shows in its polish.
   if (uGlow > .001) {
-    float s = max(sd(vec2(vP.x, uNameY+.45)), 0.), d2 = s*s+vP.z*vP.z; col += alb*BLUE*uGlow*(.3+.7*uHalo)*1.05/(1.+d2*.42);
-    float t = (uHalf*sign(vP.z)-vP.z)/(abs(R.z) < 1e-4 ? -1e-4 : R.z);
-    if (t > 0.) { vec3 q = vP+R*t; float g = sd(q.xy), w = .025+t*.075*(1.25-gloss); col += (mix(vec3(.03,.20,.80), vec3(.30,.42,.75), smoothstep(uSplit-.1, uSplit+.1, q.y))*.62*smoothstep(w*1.5, -w*1.5, g)+BLUE*.16*exp(-max(g,0.)/(w+.08))+BLUE*.10*exp(-max(g,0.)*2.2))*uGlow*(.3+.7*uHalo)*(fr*1.7+.10)*(.45+.75*gloss)*exp(-t*.05)*mix(1., .22, smoothstep(uSplit-1.6, uSplit+.2, q.y)); }
+    float s = max(sd(vec2(vP.x, uNameY+.45)), 0.), d2 = s*s+vP.z*vP.z; col += alb*BLUE*uGlow*uHalo*1.05/(1.+d2*.42);
+    // A mirror image of the name in its own colours: sharp where it meets the letters, softer and fainter further away.
+    vec3 M = reflect(-V, normalize(mix(vec3(0,1,0), n, .10))); float t = (uHalf-vP.z)/(abs(M.z) < 1e-4 ? -1e-4 : M.z);
+    if (t > 0. && vP.z > uHalf) {
+      vec3 q = vP+M*t; float e = outside(q.xy), g = max(e, 0.), up = max(q.y, 0.), w = .012+up*.016, shine = min(fr*1.8, 1.)*min(uGlow, 1.), nils = smoothstep(uSplit-.1, uSplit+.1, q.y);
+      col += BLUE*uGlow*uHalo*shine*mix(.4, .1, nils)*(.27*exp(-g*7.5)+.062*exp(-g*1.8)); // the same glow as the letters have, dimmed as much as they are
+      col = mix(col, mix(uBrandLow, uNilsLow, nils), (1.-smoothstep(-w, w, e))*shine*(.82+.18*gloss)*mix(mix(.95, .55, smoothstep(.3, uSplit, up)), .15, nils));
+    }
   }
   col += alb*vec3(.05,.10,.25)*uDay*.34*(.4+.6*sh);
   col += vec3(.008,.016,.04)*uDay*fr*1.6;

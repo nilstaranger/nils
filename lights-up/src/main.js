@@ -5,10 +5,11 @@ import { grainPixels } from "./grain.js";
 
 const W = 12, DEPTH = 0.5, LIFT = 0.4; // the name is 12 units wide and hovers just above the floor
 // The site's button blue (--accent in home.css), worked backwards through the film curve in finalFrag so it comes out as exactly that colour.
-const brandBlue = () => {
-  const c = new Color(getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#3d9aef"), back = (y) => { const a = 2.43 * y - 2.51, b = 0.59 * y - 0.03; return (-b - Math.sqrt(b * b - 0.56 * a * y)) / (2 * a); };
+const onScreen = (css, k = 1) => {
+  const c = new Color(css).multiplyScalar(k), back = (y) => { const a = 2.43 * y - 2.51, b = 0.59 * y - 0.03; return (-b - Math.sqrt(b * b - 0.56 * a * y)) / (2 * a); };
   return new Vector3(back(c.r), back(c.g), back(c.b));
 };
+const brand = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#3d9aef";
 export const LAND = 0.29; // how far along the sun reaches its place as the dot of the i
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const ease = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -79,7 +80,7 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
   let SZ = -27; const SW = 13, SH = (SW * 9) / 16, SY = SH / 2 + 0.55;
   const u = {
     uSdf: { value: distanceMap(rows, box, small ? 64 : 88) }, uBox: { value: box }, uHalf: { value: DEPTH / 2 }, uTop: { value: top },
-    uSun: { value: new Vector3() }, uSunCol: { value: new Color() }, uSunPow: { value: 1 }, uSunR: { value: 0.06 }, uSunGlow: { value: 1 }, uDay: { value: 0 }, uHaze: { value: 0 }, uTime: { value: 0 }, uGlow: { value: 0 }, uNameUp: { value: 1.6 }, uHalo: { value: 0.5 }, uBrand: { value: brandBlue() }, uRes: { value: new Vector2(1, 1) }, uLit: { value: 0 }, uDusk: { value: new Vector3(0.22, 0.38, 0.92) }, uTurn: { value: new Vector2(0.015, 0.21) }, uStreak: { value: 1 }, uSet: { value: 0 }, uNameY: { value: rows[0].y }, uSplit: { value: rows[1].y - 0.12 }, uGrain: { value: grain() },
+    uSun: { value: new Vector3() }, uSunCol: { value: new Color() }, uSunPow: { value: 1 }, uSunR: { value: 0.06 }, uSunGlow: { value: 1 }, uDay: { value: 0 }, uHaze: { value: 0 }, uTime: { value: 0 }, uGlow: { value: 0 }, uNameUp: { value: 1.6 }, uHalo: { value: 0.5 }, uBrand: { value: onScreen(brand()) }, uBrandLow: { value: onScreen(brand(), 0.34) }, uNilsLow: { value: onScreen("#dde5ee", 0.34) }, uRes: { value: new Vector2(1, 1) }, uLit: { value: 0 }, uDusk: { value: new Vector3(0.22, 0.38, 0.92) }, uTurn: { value: new Vector2(0.015, 0.21) }, uStreak: { value: 1 }, uSet: { value: 0 }, uNameY: { value: rows[0].y }, uSplit: { value: rows[1].y - 0.12 }, uGrain: { value: grain() },
     uFilm: { value: posterTex }, uFilmSoft: { value: softTex }, uScreen: { value: new Vector4(0, SY, SW, SH) }, uScreenZ: { value: SZ }, uOn: { value: 0 },
   };
   const mat = (vertexShader, fragmentShader, o = {}) => new ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, blending: NoBlending, defines: { STEPS: small ? 16 : 24 }, ...o });
