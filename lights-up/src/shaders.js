@@ -5,7 +5,7 @@ uniform sampler2D uSdf; uniform vec4 uBox; uniform float uHalf, uTop;
 uniform vec3 uSun, uSunCol; uniform float uSunPow, uSunR, uDay, uHaze, uTime;
 uniform sampler2D uFilm, uFilmSoft; uniform vec4 uScreen; uniform float uScreenZ, uOn;
 const float PI = 3.14159265; const vec3 SKY0 = vec3(.006,.012,.030);
-uniform sampler2D uGrain; uniform float uGlow, uNameY, uSplit, uStreak, uSet;
+uniform sampler2D uGrain; uniform float uNameUp, uHalo, uGlow, uNameY, uSplit, uStreak, uSet;
 const vec3 BLUE = vec3(.018,.20,1.);
 vec4 grit(vec2 p){ return texture(uGrain, p); }
 float sd(vec2 q){ vec2 u = (q-uBox.xy)/uBox.zw, c = clamp(u, 0., 1.), o = (u-c)*uBox.zw; float d = texture(uSdf, c).r; float l = dot(o,o); return l > 0. ? sqrt(d*d+l) : d; }
@@ -32,7 +32,7 @@ float airlight(vec3 ro, vec3 rd, float len){
 vec3 halo(vec3 ro, vec3 rd, float len){
   if (uGlow <= .001) return vec3(0);
   float t = clamp(-ro.z/(abs(rd.z) < 1e-4 ? -1e-4 : rd.z), 0., len); vec3 q = ro+rd*t; float s = max(sd(q.xy), 0.), z = max(abs(q.z)-uHalf, 0.), d = sqrt(s*s+z*z);
-  return BLUE*uGlow*(.27*exp(-d*7.5)+.062*exp(-d*1.8)+.009/(1.+d*d*.55));
+  return BLUE*uGlow*uHalo*(.27*exp(-d*7.5)+.062*exp(-d*1.8)+.009/(1.+d*d*.55));
 }
 vec3 screenLight(vec3 p, vec3 n){
   if (uOn <= .001) return vec3(0);
@@ -65,7 +65,7 @@ void main(){
   float ao = mix(.6, 1., smoothstep(0., 1.2, vP.y)); col *= ao;
   // The glow: a bright line along the front edge, soft light across the face, falling away down the sides.
   float inside = max(-sd(vP.xy), 0.), front = smoothstep(.55, .95, n.z), edge = exp(-inside*15.), lip = exp(-max(uHalf-vP.z, 0.)*3.2);
-  vec3 tone = mix(vec3(.026,.215,.92), vec3(.74,.83,.97), smoothstep(uSplit-.05, uSplit+.05, vP.y));
+  vec3 tone = mix(vec3(.026,.215,.92), vec3(.74,.83,.97)*uNameUp, smoothstep(uSplit-.05, uSplit+.05, vP.y));
   col += uGlow*(front*(tone*.5+BLUE*.16*edge+vec3(.22,.55,1.)*exp(-inside*46.)*.34)+(1.-front)*(BLUE*(1.15*lip+.10)+vec3(.25,.55,1.)*exp(-max(uHalf-vP.z, 0.)*24.)*1.1));
   col += halo(cameraPosition, -V, len)*.08;
   gl_FragColor = vec4(col, -airlight(cameraPosition, -V, len)-1e-4);
@@ -101,9 +101,9 @@ void main(){
   }
   // The name lights the floor, and shows in its polish.
   if (uGlow > .001) {
-    float s = max(sd(vec2(vP.x, uNameY+.45)), 0.), d2 = s*s+vP.z*vP.z; col += alb*BLUE*uGlow*1.05/(1.+d2*.42);
+    float s = max(sd(vec2(vP.x, uNameY+.45)), 0.), d2 = s*s+vP.z*vP.z; col += alb*BLUE*uGlow*(.3+.7*uHalo)*1.05/(1.+d2*.42);
     float t = (uHalf*sign(vP.z)-vP.z)/(abs(R.z) < 1e-4 ? -1e-4 : R.z);
-    if (t > 0.) { vec3 q = vP+R*t; float g = sd(q.xy), w = .025+t*.075*(1.25-gloss); col += (mix(vec3(.03,.20,.80), vec3(.30,.42,.75), smoothstep(uSplit-.1, uSplit+.1, q.y))*.62*smoothstep(w*1.5, -w*1.5, g)+BLUE*.16*exp(-max(g,0.)/(w+.08))+BLUE*.10*exp(-max(g,0.)*2.2))*uGlow*(fr*1.7+.10)*(.45+.75*gloss)*exp(-t*.05)*mix(1., .22, smoothstep(uSplit-1.6, uSplit+.2, q.y)); }
+    if (t > 0.) { vec3 q = vP+R*t; float g = sd(q.xy), w = .025+t*.075*(1.25-gloss); col += (mix(vec3(.03,.20,.80), vec3(.30,.42,.75), smoothstep(uSplit-.1, uSplit+.1, q.y))*.62*smoothstep(w*1.5, -w*1.5, g)+BLUE*.16*exp(-max(g,0.)/(w+.08))+BLUE*.10*exp(-max(g,0.)*2.2))*uGlow*(.3+.7*uHalo)*(fr*1.7+.10)*(.45+.75*gloss)*exp(-t*.05)*mix(1., .22, smoothstep(uSplit-1.6, uSplit+.2, q.y)); }
   }
   col += alb*vec3(.05,.10,.25)*uDay*.34*(.4+.6*sh);
   col += vec3(.008,.016,.04)*uDay*fr*1.6;
