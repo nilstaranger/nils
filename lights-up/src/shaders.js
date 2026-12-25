@@ -112,12 +112,17 @@ void main(){
   // The name lights the floor, and shows in its polish.
   if (uGlow > .001) {
     float s = max(sd(vec2(vP.x, uNameY+.45)), 0.), d2 = s*s+vP.z*vP.z; col += alb*BLUE*uGlow*uHalo*1.05/(1.+d2*.42);
-    // A mirror image of the name in its own colours: sharp where it meets the letters, softer and fainter further away.
-    vec3 M = reflect(-V, normalize(mix(vec3(0,1,0), n, .10))); float t = (uHalf-vP.z)/(abs(M.z) < 1e-4 ? -1e-4 : M.z);
+    // A mirror image of the name in its own colours, blurred and smeared the way a worn, polished floor does it: more so further away.
+    vec3 M = reflect(-V, normalize(mix(vec3(0,1,0), n, .4))); float z = abs(M.z) < 1e-4 ? -1e-4 : M.z, t = (uHalf-vP.z)/z;
     if (t > 0. && vP.z > uHalf) {
-      vec3 q = vP+M*t; float e = outside(q.xy), g = max(e, 0.), up = max(q.y, 0.), w = .012+up*.016, shine = min(fr*1.8, 1.)*min(uGlow, 1.), nils = smoothstep(uSplit-.1, uSplit+.1, q.y);
-      col += BLUE*uGlow*uHalo*shine*mix(.4, .1, nils)*(.27*exp(-g*7.5)+.062*exp(-g*1.8)); // the same glow as the letters have, dimmed as much as they are
-      col = mix(col, mix(uBrandLow, uNilsLow, nils), (1.-smoothstep(-w, w, e))*shine*(.82+.18*gloss)*mix(mix(.95, .55, smoothstep(.3, uSplit, up)), .15, nils));
+      vec3 q = vP+M*t; float up = max(q.y, 0.), w = .035+t*.025, smear = .08+t*.03, shine = min(fr*1.8, 1.)*min(uGlow, 1.), nils = smoothstep(uSplit-.1, uSplit+.1, q.y);
+      float j = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715)))), ink = 0., glow = 0., sum = 0.;
+      for (int i=0;i<9;i++) { float o = (float(i)+j)/4.5-1., k = exp(-o*o*2.2), e = outside(q.xy+vec2(0., o*smear)), g = max(e, 0.); ink += k*(1.-smoothstep(-w, w, e)); glow += k*(.27*exp(-g*7.5)+.062*exp(-g*1.8)); sum += k; }
+      col += BLUE*uGlow*uHalo*shine*mix(.4, .1, nils)*glow/sum; // the same glow as the letters have, dimmed as much as they are
+      col = mix(col, mix(mix(uBrandLow, BLUE*.42, .6), mix(uNilsLow, uBrandLow, .45), nils), ink/sum*shine*(.7+.3*gloss)*mix(mix(.95, .6, smoothstep(.3, uSplit, up)), .2, nils));
+      // The sun is in the polish too: faint, because the name stands in its way.
+      vec2 c = (vP+M*((uSun.z-vP.z)/z)).xy-uSun.xy; float a = length(c/vec2(uSunR*1.3+.05, uSunR*1.3+.05+smear*.3));
+      col += vec3(1.,.80,.56)*uSet*shine*(.7+.3*gloss)*.105*(exp(-a*a*.9)+.22*exp(-a*.8));
     }
   }
   col += alb*vec3(.05,.10,.25)*uDay*.34*(.4+.6*sh);
