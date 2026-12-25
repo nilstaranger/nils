@@ -45,7 +45,7 @@
     .lights-film { grid-template-columns: 1fr; gap: 1rem; bottom: calc(100lvh - 100svh + 5svh); justify-items: start; }
 }
 
-/* ---------- Below the opening: the same darkness all the way down, ending on a low warm glow ---------- */
+/* ---------- Below the opening: the same darkness all the way down, ending on a low deep-blue glow, like the floor in the opening ---------- */
 .lights-ready body { position: relative; }
 .lights-up .lights { z-index: 1; }
 .lights-ready main { background: radial-gradient(90rem 40rem at 78% 9%, #0b1626 0, transparent 70%), radial-gradient(80rem 50rem at 12% 48%, #0a1320 0, transparent 70%), var(--bg); }
@@ -67,7 +67,7 @@
 .lights-ready .image-frame::after { display: none; }
 .lights-ready .image-frame img { filter: none; }
 
-.lights-ready .contact { padding: clamp(5rem, 11vh, 6.5rem) 0 clamp(10rem, 24vh, 14rem); border: 0; background: radial-gradient(70% 46% at 50% 106%, rgba(255, 150, 84, .34), rgba(214, 92, 48, .15) 42%, rgba(120, 50, 50, .05) 68%, transparent 82%); }
+.lights-ready .contact { padding: clamp(5rem, 11vh, 6.5rem) 0 clamp(10rem, 24vh, 14rem); border: 0; background: radial-gradient(70% 46% at 50% 106%, rgba(46, 112, 255, .30), rgba(28, 74, 200, .15) 42%, rgba(18, 44, 120, .06) 68%, transparent 82%); }
 .lights-ready .contact .section-header { margin-bottom: 1.1rem; }
 .lights-ready .contact .section-title { font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
 .lights-ready .contact-links { margin-top: 1.25rem; }
