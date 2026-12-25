@@ -362,7 +362,7 @@ button:focus-visible {
 }
 
 .title-line.accent {
-    color: var(--accent-bright);
+    color: var(--accent);
 }
 
 .hero-actions {

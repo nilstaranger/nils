@@ -4,6 +4,11 @@ import * as S from "./shaders.js";
 import { grainPixels } from "./grain.js";
 
 const W = 12, DEPTH = 0.5, LIFT = 0.4; // the name is 12 units wide and hovers just above the floor
+// The site's button blue (--accent in home.css), worked backwards through the film curve in finalFrag so it comes out as exactly that colour.
+const brandBlue = () => {
+  const c = new Color(getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#3d9aef"), back = (y) => { const a = 2.43 * y - 2.51, b = 0.59 * y - 0.03; return (-b - Math.sqrt(b * b - 0.56 * a * y)) / (2 * a); };
+  return new Vector3(back(c.r), back(c.g), back(c.b));
+};
 export const LAND = 0.29; // how far along the sun reaches its place as the dot of the i
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const ease = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -74,7 +79,7 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
   let SZ = -27; const SW = 13, SH = (SW * 9) / 16, SY = SH / 2 + 0.55;
   const u = {
     uSdf: { value: distanceMap(rows, box, small ? 64 : 88) }, uBox: { value: box }, uHalf: { value: DEPTH / 2 }, uTop: { value: top },
-    uSun: { value: new Vector3() }, uSunCol: { value: new Color() }, uSunPow: { value: 1 }, uSunR: { value: 0.06 }, uSunGlow: { value: 1 }, uDay: { value: 0 }, uHaze: { value: 0 }, uTime: { value: 0 }, uGlow: { value: 0 }, uNameUp: { value: 1.6 }, uHalo: { value: 0.5 }, uStreak: { value: 1 }, uSet: { value: 0 }, uNameY: { value: rows[0].y }, uSplit: { value: rows[1].y - 0.12 }, uGrain: { value: grain() },
+    uSun: { value: new Vector3() }, uSunCol: { value: new Color() }, uSunPow: { value: 1 }, uSunR: { value: 0.06 }, uSunGlow: { value: 1 }, uDay: { value: 0 }, uHaze: { value: 0 }, uTime: { value: 0 }, uGlow: { value: 0 }, uNameUp: { value: 1.6 }, uHalo: { value: 0.5 }, uBrand: { value: brandBlue() }, uRes: { value: new Vector2(1, 1) }, uLit: { value: 0 }, uStreak: { value: 1 }, uSet: { value: 0 }, uNameY: { value: rows[0].y }, uSplit: { value: rows[1].y - 0.12 }, uGrain: { value: grain() },
     uFilm: { value: posterTex }, uFilmSoft: { value: softTex }, uScreen: { value: new Vector4(0, SY, SW, SH) }, uScreenZ: { value: SZ }, uOn: { value: 0 },
   };
   const mat = (vertexShader, fragmentShader, o = {}) => new ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, blending: NoBlending, defines: { STEPS: small ? 16 : 24 }, ...o });
@@ -118,7 +123,7 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
   }
   function size(w, h, dpr) {
     vw = w; vh = h; const r = Math.min(dpr, small ? 1.5 : 1.35) * scale, X = Math.max(2, Math.round(w * r)), Y = Math.max(2, Math.round(h * r));
-    renderer.setPixelRatio(1); renderer.setSize(X, Y, false); rt.setSize(X, Y); half.setSize(X >> 2, Y >> 2); fu.uPx.value.set(4 / X, 4 / Y); fu.uAspect.value = w / h; layout();
+    renderer.setPixelRatio(1); renderer.setSize(X, Y, false); rt.setSize(X, Y); half.setSize(X >> 2, Y >> 2); u.uRes.value.set(X, Y); fu.uPx.value.set(4 / X, 4 / Y); fu.uAspect.value = w / h; layout();
   }
 
   const v3 = new Vector3(), at = new Vector3(), ptr = new Vector2(); let n = 0, softAt = -1;
@@ -133,6 +138,7 @@ export async function lightsUp({ canvas, film, poster, small = false, still = fa
     u.uSun.value.set(s[0] + (px * 0.9 + bob) * free, Math.max(0.3, s[1] + (bob - py * 0.35) * free * 0.7), s[2]);
     u.uSunPow.value = k[0] * br * wake * (1 - watch * 0.9); u.uSunR.value = k[1] * 0.75; u.uSunCol.value.setRGB(k[2], k[3], k[4]); u.uSunGlow.value = k[5] * br * wake; u.uHaze.value = k[6] * br * wake * (1 - watch); u.uDay.value = k[7] * (1 - watch * 0.9); fu.uExposure.value = k[8];
     u.uSet.value = ease(0.05, 0.17, p); u.uStreak.value = lerp(1, 0.14, ease(0.19, LAND, p)); /* the words sit there */ sun.position.copy(u.uSun.value); sun.scale.setScalar(k[1] * lerp(0.4, 1, wake)); u.uTime.value = t;
+    u.uLit.value = glow * lerp(1, 0.45, ease(0.6, 0.8, p)) * (1 - watch);
     u.uGlow.value = glow * (still ? 1 : 1 + 0.035 * Math.sin(t * 1.3) + 0.02 * Math.sin(t * 2.9)) * lerp(1, 0.45, ease(0.6, 0.8, p)) * (1 - watch); u.uOn.value = ease(0.6, 0.82, p); screen.visible = u.uOn.value > 0.0005;
     if (film && film.readyState >= 2 && u.uOn.value > 0 && !still) { if (u.uFilm.value !== filmTex) u.uFilm.value = filmTex; }
     if (u.uOn.value > 0 && (n % 3 === 0 || softAt < 0)) { const src = u.uFilm.value === filmTex ? film : posterTex.image; try { mg.imageSmoothingQuality = sg.imageSmoothingQuality = "high"; mg.drawImage(src, 0, 0, 160, 90); sg.filter = "blur(1px)"; sg.drawImage(mid, 0, 0, 32, 18); softTex.needsUpdate = true; softAt = n; } catch { /* not ready yet */ } }

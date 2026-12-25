@@ -4,6 +4,7 @@ const root = document.documentElement, $ = (s) => document.querySelector(s), cla
 
 // The lights come up by themselves: `clock` runs from the moment the page is ready. Scrolling then flies on to the first film.
 const REST = LAND, SHOW = 4.2;
+const PACE = 0.5; // the camera's top speed, however hard the visitor scrolls: the whole flight takes at least 2 seconds
 const at = (clock, s) => ({ p: REST * ease(0.35, SHOW, clock) + (1 - REST) * s, wake: ease(0.1, 1.3, clock), fade: ease(0, 0.3, clock), glow: ease(0.2, 1.1, clock) });
 
 async function start() {
@@ -23,7 +24,7 @@ async function start() {
 
   let w = 0, h = 0;
   const fit = () => { const W = stage.clientWidth, H = stage.clientHeight; if (W === w && H === h) return; w = W; h = H; show.size(w, h, devicePixelRatio || 1); };
-  const goal = () => clamp(-section.getBoundingClientRect().top / ((section.offsetHeight - stage.clientHeight) * 0.93));
+  const goal = () => clamp(-section.getBoundingClientRect().top / ((section.offsetHeight - stage.clientHeight) * 0.9));
   const inSight = () => section.getBoundingClientRect().bottom > 0;
 
   let seenBefore = false; try { seenBefore = !!sessionStorage.getItem("lights-up"); sessionStorage.setItem("lights-up", "1"); } catch { /* private window */ }
@@ -36,14 +37,14 @@ async function start() {
     if ((clock > 1.5 || s > 0) && !loop.src) { loop.src = section.dataset.loop; loop.preload = "auto"; loop.load(); }
     if (loop.src && !held) { if (on && !watching && loop.paused) loop.play().catch(() => {}); else if (!on && !loop.paused) loop.pause(); }
     show.frame({ ...now, t, watch: ease(0, 1, watch), px, py });
-    const a = (1 - ease(0.03, 0.26, s)) * Math.max(early, ease(0.5, 1.2, clock)), b = ease(0.86, 0.98, p) * (1 - ease(0, 0.35, watch));
-    intro.style.opacity = a; intro.inert = a < 0.3; words.style.opacity = b; words.style.transform = `translateY(${(1 - ease(0.86, 0.98, p)) * 24}px)`; words.inert = b < 0.5; stage.style.setProperty("--leave", ease(0.8, 0.98, p));
+    const a = (1 - ease(0.03, 0.26, s)) * Math.max(early, ease(0.5, 1.2, clock)), b = ease(0.79, 0.91, p) * (1 - ease(0, 0.35, watch));
+    intro.style.opacity = a; intro.inert = a < 0.3; words.style.opacity = b; words.style.transform = `translateY(${(1 - ease(0.79, 0.91, p)) * 24}px)`; words.inert = b < 0.5; stage.style.setProperty("--leave", ease(0.8, 0.98, p));
   }
   function advance(dt) {
     fit(); t += dt;
     if (!inSight()) { if (!loop.paused) loop.pause(); s = goal(); return false; }
     const g = goal(), moving = Math.abs(g - s) > 2e-4 || Math.abs(tx - px) + Math.abs(ty - py) > 0.01 || (watching ? watch < 1 : watch > 0) || clock < SHOW;
-    s += (g - s) * (1 - Math.exp(-dt * 5)); clock += dt * (g > 0.03 && clock < SHOW ? 3.5 : 1); px += (tx - px) * (1 - Math.exp(-dt * 2.6)); py += (ty - py) * (1 - Math.exp(-dt * 2.6)); watch = clamp(watch + (watching ? dt : -dt) / 1.5);
+    s += Math.min(dt * PACE, Math.max(-dt * PACE, (g - s) * (1 - Math.exp(-dt * 4)))); clock += dt * (g > 0.03 && clock < SHOW ? 3.5 : 1); px += (tx - px) * (1 - Math.exp(-dt * 2.6)); py += (ty - py) * (1 - Math.exp(-dt * 2.6)); watch = clamp(watch + (watching ? dt : -dt) / 1.5);
     if (watching && watch >= 1 && !player.classList.contains("on")) { place(); player.classList.add("on"); film.play().catch(() => {}); }
     return moving ? "moving" : "still";
   }

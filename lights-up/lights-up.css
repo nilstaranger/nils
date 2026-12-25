@@ -1,6 +1,6 @@
 /* The 3D opening. Without the "lights-up" class on <html>, none of this shows and the simple opening is used. */
 .lights { display: none; }
-.lights-up .lights { display: block; position: relative; height: 185vh; background: #000; }
+.lights-up .lights { display: block; position: relative; height: 270vh; background: #000; }
 .lights-up .hero, .lights-up .project--feature { display: none; }
 .lights-stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
 .lights-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; }
@@ -15,7 +15,7 @@
 .lights-plain { position: absolute; z-index: 1; inset: auto 0 47%; margin: 0; text-align: center; font: 800 9.7vw/.9 var(--font-display); letter-spacing: -.04em; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
 @media (max-aspect-ratio: 1/1) { .lights-plain { bottom: 59%; font-size: 12vw; } }
 .lights-plain span { display: block; }
-.lights-plain span + span { color: var(--accent-bright); }
+.lights-plain span + span { color: var(--accent); }
 .lights-up:not(.lights-ready) .lights-plain { animation: lights-in .8s 2s both; }
 @keyframes lights-in { from { opacity: 0; } to { opacity: 1; } }
 /* The films' pictures wait until the opening has loaded */
@@ -41,7 +41,7 @@
 .lights-watching .nav { opacity: 0; pointer-events: none; transition: opacity .4s; }
 
 @media (max-width: 760px) {
-    .lights-up .lights { height: 180vh; }
+    .lights-up .lights { height: 250vh; }
     .lights-film { grid-template-columns: 1fr; gap: 1rem; bottom: calc(100lvh - 100svh + 5svh); justify-items: start; }
 }
 

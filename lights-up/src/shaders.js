@@ -45,7 +45,7 @@ vec3 screenLight(vec3 p, vec3 n){
 export const letterVert = `varying vec3 vP, vN; void main(){ vec4 w = modelMatrix*vec4(position,1.); vP = w.xyz; vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*w; }`;
 export const letterFrag = `#define JITTER 0.
 ` + common + /* glsl */ `
-varying vec3 vP, vN;
+varying vec3 vP, vN; uniform vec3 uBrand; uniform vec2 uRes; uniform float uLit;
 void main(){
   vec3 n = normalize(vN), V = cameraPosition-vP; float len = length(V); V /= len;
   if (abs(n.z) < .3) { float e = .075; vec2 g = vec2(sd(vP.xy+vec2(e,0))-sd(vP.xy-vec2(e,0)), sd(vP.xy+vec2(0,e))-sd(vP.xy-vec2(0,e))); if (dot(g,g) > 4e-4) { g = normalize(g); float k = smoothstep(.1, .6, dot(g, normalize(n.xy))); n = normalize(vec3(mix(normalize(n.xy), g, k)*max(length(n.xy), .7), n.z)); } }
@@ -68,7 +68,11 @@ void main(){
   vec3 tone = mix(vec3(.026,.215,.92), vec3(.74,.83,.97)*uNameUp, smoothstep(uSplit-.05, uSplit+.05, vP.y));
   col += uGlow*(front*(tone*.5+BLUE*.16*edge+vec3(.22,.55,1.)*exp(-inside*46.)*.34)+(1.-front)*(BLUE*(1.15*lip+.10)+vec3(.25,.55,1.)*exp(-max(uHalf-vP.z, 0.)*24.)*1.1));
   col += halo(cameraPosition, -V, len)*.08;
-  gl_FragColor = vec4(col, -airlight(cameraPosition, -V, len)-1e-4);
+  // Taranger is exactly the blue of the site's buttons once the sun has settled: no haze or corner shading over it (undoes the last lines of finalFrag).
+  float air = airlight(cameraPosition, -V, len), k = front*uSet*(1.-smoothstep(uSplit-.05, uSplit+.05, vP.y));
+  vec2 q = (gl_FragCoord.xy/uRes-.5)*vec2(min(uRes.x/uRes.y, 1.6)/1.6, 1.); float corner = 1.-.55*smoothstep(.25, .95, length(q)*1.25);
+  col = mix(col, uBrand/corner*uLit, k); air *= 1.-k;
+  gl_FragColor = vec4(col, -air-1e-4);
 }`;
 
 export const floorFrag = `#define JITTER 1.
