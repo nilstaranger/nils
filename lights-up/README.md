@@ -1,6 +1,6 @@
 # Lights Up: one big moment, then a quiet dark page
 
-The sun rises into the name, and the camera flies on to the first film. Everything below that stays plain and dark so the films stand out, and the page ends on a low warm glow. Nils chose this ("A Night") on 2026-12-24 over the concrete wall, sunrise stripe and daylight ending it had before, because those looked gimmicky. Keep the page below the opening quiet.
+The sun rises into the name, and the camera flies on to the first film. Everything below that stays plain and dark so the films stand out, and the page ends on a low deep-blue glow. Nils chose this ("A Night") on 2026-12-24 over the concrete wall, sunrise stripe and daylight ending it had before, because those looked gimmicky. Keep the page below the opening quiet.
 
 - `src/` is the source; run `./build.sh` after a change. It writes `lights-up.js`, the only script the page loads.
 - `src/main.js`: the name, camera path, light path and colours. `src/shaders.js`: light, shadows, floor, haze, screen. `src/boot.js`: scrolling, mouse, Play and close. `src/letters.js`: turns the headline font into solid letters.
@@ -26,5 +26,14 @@ The sun rises into the name, and the camera flies on to the first film. Everythi
 - **To add a film:** copy a `.project` block in `index.html`. `data-loop` is optional: a short silent clip in `loops/`.
 - The background and the closing glow are plain styles in `lights-up.css`. Keep text contrast at 4.5 or more (`check-words.mjs` measures every line); the footer over the glow is the tightest.
 
+## Accessibility (target: WCAG 2.1 AA; reviewed 2026-12-24)
+- **Everything works by keyboard.** Tabbing to a link or button in the opening scrolls its part into view (`bring` in `src/boot.js`). While The Sun plays, the rest of the page is switched off for the keyboard, and Close or Escape returns to the button that opened it. Never hide those parts with `inert` while scrolling: that is what once made "Play film" unreachable.
+- **The pause button in the menu** stops everything that moves by itself, and is remembered (`motion-off`). Anything new that moves for more than five seconds must obey it.
+- **Every film kept here needs** `captions.vtt` (`data-captions`), a section in `transcripts/`, and, if the picture tells something the sound doesn't, `film-described.mp4` (the "Audio description" button). The voice is made with `voice-tools/audio-description` in Productions.
+- Films are in three groups (`.work-group`). `project--lead` is the full-width film at the start of a group.
+- In a very short window (zoomed in to 400%) the simple opening shows, because the words would overlap.
+- `privacy/` holds the privacy note and the rights line. It has to stay true: update it if the site ever contacts a new service or remembers something new.
+- `LICENSE-three.txt` has to stay: it is the condition for using Three.js.
+
 ## Checks (in `sun-app/film/remotion` in Productions, with the site at localhost:8765; run one at a time)
-`visit-site.mjs` opening and Play · `tour-site.mjs` whole page, smoothness, menu · `extra-site.mjs` first visit, YouTube and Vimeo, keyboard, resizing, simple version · `check-words.mjs` contrast · `walk-site.mjs` stills anywhere · `record-site.mjs` films the whole page. Vimeo refuses to play in these automated browsers; check it in a normal one.
+`visit-site.mjs` opening and Play · `tour-site.mjs` whole page, smoothness, menu · `extra-site.mjs` first visit, YouTube and Vimeo, keyboard, resizing, simple version · `check-words.mjs` contrast · `a11y-check.mjs` the standard accessibility checker and the Tab order · `a11y-use.mjs` using the site by keyboard, paused and zoomed in · `a11y-look.mjs` pictures of Work and contrast over the 3D · `walk-site.mjs` stills anywhere · `record-site.mjs` films the whole page. Vimeo refuses to play in these automated browsers; check it in a normal one.

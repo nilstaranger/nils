@@ -48,6 +48,7 @@
 }
 
 html {
+    scroll-padding-top: 5rem; /* keeps whatever the keyboard lands on clear of the menu */
     scroll-behavior: smooth;
     overflow-x: hidden;
 }
@@ -92,10 +93,30 @@ a {
     text-decoration: none;
 }
 
-a:focus-visible,
-button:focus-visible {
+/* Where the keyboard is: a bright line with a dark gap, so it shows on any background and in high-contrast mode */
+:is(a, button, video, iframe, h2, h3):focus-visible {
+    outline: 3px solid var(--accent-bright);
+    outline-offset: 3px;
+    border-radius: var(--radius);
+}
+
+:is(main, section, h2, h3, h4)[tabindex="-1"]:focus {
     outline: none;
-    box-shadow: var(--focus);
+}
+
+.project-video:has(:focus-visible) {
+    outline: 3px solid var(--accent-bright);
+    outline-offset: 4px;
+}
+
+/* Words only screen readers need */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .skip-link {
@@ -170,6 +191,10 @@ button:focus-visible {
     transition: color 0.25s ease;
 }
 
+.nav-logo {
+    padding: 0.35rem 0;
+}
+
 .nav-links a::after {
     content: "";
     position: absolute;
@@ -189,6 +214,40 @@ button:focus-visible {
 
 .nav-links a:hover::after {
     transform: scaleX(1);
+}
+
+/* Stops everything on the page that moves by itself */
+.motion-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    margin-left: -0.35rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    background: rgba(4, 7, 13, 0.4);
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.motion-toggle:hover {
+    color: var(--text);
+    border-color: var(--accent-bright);
+}
+
+.motion-toggle[hidden],
+.motion-toggle .i-play,
+.motion-off .motion-toggle .i-pause {
+    display: none;
+}
+
+.motion-off .motion-toggle .i-play {
+    display: inline;
+}
+
+.nav-links {
+    margin-left: auto;
 }
 
 .nav-email {
@@ -351,7 +410,7 @@ button:focus-visible {
 .hero-title {
     margin-bottom: 2rem;
     font-family: var(--font-display);
-    font-size: clamp(2.4rem, 11.5vw, 8.2rem);
+    font-size: clamp(min(2.4rem, 12vw), 11.5vw, 8.2rem);
     font-weight: 800;
     line-height: 0.9;
     letter-spacing: -0.04em;
@@ -468,6 +527,76 @@ button:focus-visible {
     margin-bottom: var(--space-lg);
 }
 
+/* The films are in three groups, with a short list of them at the top */
+.work-jump,
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+}
+
+.work-jump {
+    gap: 0.35rem 1.75rem;
+    margin-top: 1.15rem;
+}
+
+.work-jump a {
+    display: inline-block;
+    padding: 0.35rem 0;
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 0.35em;
+    transition: color 0.25s ease, text-decoration-color 0.25s ease;
+}
+
+.work-jump a:hover {
+    color: var(--text);
+    text-decoration-color: var(--accent-bright);
+}
+
+.work-group + .work-group {
+    margin-top: clamp(5rem, 11vw, 9rem);
+}
+
+.group-title {
+    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--border-strong);
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+}
+
+/* Under a film: its transcript, and the version with a spoken description */
+.film-extras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1.4rem;
+    margin-top: 0.7rem;
+}
+
+.film-extras :is(a, button) {
+    min-height: 1.75rem;
+    padding: 0.2rem 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+}
+
+.film-extras :is(a, button):hover {
+    color: var(--text);
+    text-decoration-color: var(--accent-bright);
+}
+
 /* The first film runs full width. The rest sit two to a row; a vertical film stands beside two wide ones. */
 .projects-stack {
     display: grid;
@@ -479,26 +608,35 @@ button:focus-visible {
         grid-template-columns: 1fr 1fr;
     }
 
-    .project--feature {
+    .project--feature,
+    .project--lead {
         grid-column: 1 / -1;
     }
 
-    .project--feature .project-info {
+    .project--feature .project-info,
+    .project--lead .project-info {
         display: grid;
         grid-template-columns: 1fr 1fr;
         column-gap: clamp(1.5rem, 3vw, 2.5rem);
     }
 
-    .project--feature .project-meta {
+    .project--feature .project-meta,
+    .project--lead .project-meta {
         grid-column: 1 / -1;
     }
 
-    .project--feature .project-title {
+    .film-extras {
+        grid-column: 2;
+    }
+
+    .project--feature .project-title,
+    .project--lead .project-title {
         font-size: clamp(2rem, 3.6vw, 3rem);
         line-height: 1.05;
     }
 
-    .project--feature .project-description {
+    .project--feature .project-description,
+    .project--lead .project-description {
         max-width: none;
     }
 
@@ -561,7 +699,7 @@ button:focus-visible {
     margin: clamp(0.85rem, 2vw, 1.35rem);
     border-radius: 50%;
     border: 1px solid rgba(126, 200, 255, 0.5);
-    background: rgba(4, 7, 13, 0.55);
+    background: rgba(4, 7, 13, 0.8);
     backdrop-filter: blur(8px);
     font-size: 0;
     transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), background 0.35s var(--ease);
@@ -580,7 +718,7 @@ button:focus-visible {
 .video-facade:hover .play {
     transform: scale(1.08);
     border-color: var(--accent-bright);
-    background: rgba(4, 7, 13, 0.7);
+    background: rgba(4, 7, 13, 0.92);
 }
 
 .video-wrapper {
@@ -795,6 +933,8 @@ button:focus-visible {
     letter-spacing: -0.02em;
     color: var(--text);
     transition: color 0.3s ease, gap 0.35s var(--ease);
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .contact-email:hover {
@@ -848,9 +988,24 @@ button:focus-visible {
 }
 
 .footer p,
-.footer-year {
-    font-size: 0.8rem;
-    color: var(--text-subtle);
+.footer-links a {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.footer-links {
+    gap: 0.15rem 1.4rem;
+}
+
+.footer-links a {
+    display: inline-block;
+    padding: 0.2rem 0;
+}
+
+.footer-links a:hover {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
 }
 
 /* ---------- Mobile ---------- */
@@ -882,7 +1037,14 @@ button:focus-visible {
     }
 
     .nav {
+        flex-wrap: wrap;
+        gap: 0 1rem;
         padding-block: 0.25rem;
+    }
+
+    .nav-links {
+        flex: 0 1 auto;
+        min-width: 0;
     }
 
     .hero {
@@ -893,7 +1055,6 @@ button:focus-visible {
         gap: 0.5rem;
         font-size: 0.7rem;
         letter-spacing: 0.14em;
-        white-space: nowrap;
     }
 
     .play {
@@ -925,4 +1086,108 @@ button:focus-visible {
     margin-top: 0.6rem;
     font-size: 1.05rem;
     color: var(--text-muted);
+}
+
+/* ---------- Plain reading pages: transcripts, privacy ---------- */
+.reading main {
+    padding: clamp(7rem, 16vh, 10rem) 0 var(--space-xl);
+}
+
+.reading section {
+    max-width: 44rem;
+    margin-top: var(--space-xl);
+}
+
+.reading h2 {
+    margin-bottom: 0.9rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+.reading .lede {
+    max-width: 44rem;
+    margin-top: 1.25rem;
+}
+
+.reading section p,
+.reading section li {
+    margin-bottom: 1rem;
+    color: #d6dfeb;
+}
+
+.reading section ul {
+    padding-left: 1.25rem;
+}
+
+.reading .kind {
+    color: var(--text-muted);
+}
+
+.reading section a {
+    color: var(--accent-bright);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.reading em {
+    color: var(--text-muted);
+}
+
+@media (max-width: 768px) {
+    .work-jump {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .footer-content {
+        gap: 0.35rem 1.4rem;
+        flex-wrap: wrap;
+    }
+}
+
+/* Very narrow screens, and anyone zoomed in to 400% */
+@media (max-width: 380px) {
+    .nav {
+        column-gap: 0.6rem;
+        padding-inline: 0.85rem;
+    }
+
+    .nav-logo {
+        font-size: 0.88rem;
+    }
+
+    .nav-links {
+        column-gap: 0.5rem;
+    }
+
+    .contact-email {
+        gap: 0.4rem;
+        font-size: 1.2rem;
+    }
+
+    .hero-actions .btn {
+        padding-inline: 1.1rem;
+    }
+
+    .hero-role {
+        white-space: normal;
+    }
+}
+
+/* Long words break instead of running off the side when text is made larger */
+h1,
+h2,
+h3,
+h4,
+p,
+li {
+    overflow-wrap: break-word;
+}
+
+@media (max-width: 340px) {
+    .hero-title {
+        font-size: 10.5vw;
+    }
 }

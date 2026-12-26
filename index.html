@@ -24,16 +24,17 @@
     <link rel="canonical" href="https://nilstaranger.com/">
     <link rel="preload" href="fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="home.css?v=3">
+    <link rel="stylesheet" href="home.css?v=4">
     <link rel="icon" type="image/png" href="favicon.png">
-    <link rel="stylesheet" href="lights-up/lights-up.css?v=5">
+    <link rel="stylesheet" href="lights-up/lights-up.css?v=6">
     <script>
-        // The 3D opening, unless the visitor asked for less motion or data, or the browser can't draw it. Then the simple opening shows instead.
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !(navigator.connection && navigator.connection.saveData) && document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('lights-up');
+        // The 3D opening, unless the visitor asked for less motion or data, the window is very short (zoomed in to 400%), or the browser can't draw it. Then the simple opening shows instead.
+        if (!matchMedia('(prefers-reduced-motion: reduce), (max-height: 460px)').matches && !(navigator.connection && navigator.connection.saveData) && document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('lights-up');
         // The films' pictures load once the opening has, or as soon as the visitor scrolls.
         (() => { const go = () => document.documentElement.classList.add('posters'); addEventListener('scroll', go, { once: true, passive: true }); setTimeout(go, 8000); })();
     </script>
-    <script src="lights-up/lights-up.js?v=5" defer fetchpriority="high" onerror="document.documentElement.classList.remove('lights-up')"></script>
+    <noscript><style>.reveal, .section-header { opacity: 1; transform: none; }</style></noscript>
+    <script src="lights-up/lights-up.js?v=6" defer fetchpriority="high" onerror="document.documentElement.classList.remove('lights-up')"></script>
 </head>
 
 <body>
@@ -46,6 +47,7 @@
             <li><a href="#about">About</a></li>
             <li><a href="#contact" class="nav-email">Contact</a></li>
         </ul>
+        <button type="button" class="motion-toggle" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /><path class="i-play" d="M8 5l11 7-11 7z" /></svg><span class="sr-only">Pause moving pictures</span></button>
     </nav>
 
     <header class="lights" data-poster="the-sun/poster.jpg" data-loop="lights-up/the-sun-loop.mp4" data-film="the-sun/film.mp4">
@@ -65,27 +67,26 @@
             <div class="lights-film">
                 <div>
                     <p class="project-meta">Launch film · Made with AI</p>
-                    <h2 class="project-title">The Sun</h2>
+                    <h2 class="project-title" tabindex="-1">The Sun</h2>
                 </div>
-                <p class="project-description">I directed and produced this launch film for a made-up app that runs the actual Sun. I used Claude, Figma, Three.js, Blender, and Remotion to create the product design, animation, music, and sound.</p>
-                <button type="button" class="btn btn-primary">Play film</button>
+                <div>
+                    <p class="project-description">I directed and produced this launch film for a made-up app that runs the actual Sun. I used Claude, Figma, Three.js, Blender, and Remotion to create the product design, animation, music, and sound.</p>
+                    <div class="film-extras">
+                        <a href="transcripts/#the-sun">Transcript<span class="sr-only"> of The Sun</span></a>
+                        <button type="button" class="describe" data-id="the-sun/film-described.mp4">Audio description<span class="sr-only">: play The Sun with a spoken description</span></button>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary lights-play">Play film<span class="sr-only">: The Sun</span></button>
             </div>
-            <div class="lights-player" hidden>
-                <video controls playsinline preload="none" title="The Sun"></video>
+            <div class="lights-player" role="dialog" aria-modal="true" aria-label="The Sun, film" hidden>
+                <video controls playsinline preload="none" aria-label="The Sun"><track kind="captions" srclang="en" label="English" src="the-sun/captions.vtt"></video>
                 <button type="button" class="lights-close" aria-label="Close the film">Close</button>
             </div>
         </div>
     </header>
 
     <header class="hero">
-        <div class="hero-video-bg" aria-hidden="true">
-            <iframe
-                src="https://player.vimeo.com/video/69902828?background=1&autoplay=1&loop=1&byline=0&title=0&muted=1&playsinline=1&autopause=0&transparent=0&dnt=1"
-                title="Background film reel" loading="lazy"
-                tabindex="-1"
-                allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-                allowfullscreen></iframe>
-        </div>
+        <div class="hero-video-bg" aria-hidden="true"></div>
         <div class="hero-overlay" aria-hidden="true"></div>
         <div class="hero-atmosphere" aria-hidden="true"></div>
         <div class="hero-content">
@@ -104,195 +105,227 @@
         </div>
     </header>
 
-    <main id="main">
+    <main id="main" tabindex="-1">
         <section id="work" class="work">
             <div class="container">
                 <div class="section-header">
                     <span class="section-eyebrow">Selected work</span>
                     <h2 class="section-title">Films &amp; spots</h2>
+                    <ul class="work-jump" aria-label="Kinds of film">
+                        <li><a href="#launch-films">Launch films &amp; explainers</a></li>
+                        <li><a href="#brand-films">Brand films &amp; commercials</a></li>
+                        <li><a href="#documentaries">Documentaries &amp; personal films</a></li>
+                    </ul>
                 </div>
 
-                <div class="projects-stack">
-                    <article class="project project--feature reveal">
-                        <div class="project-video">
-                            <button type="button" class="video-facade" style="background-image: url('the-sun/poster.jpg')" data-provider="file" data-id="the-sun/film.mp4" data-poster="the-sun/poster.jpg" aria-label="Play The Sun">
-                                <span class="play">Play</span>
-                            </button>
-                        </div>
-                        <div class="project-info">
-                            <p class="project-meta">Launch film · Made with AI</p>
-                            <h3 class="project-title">The Sun</h3>
-                            <p class="project-description">I directed and produced this launch film for a made-up app that runs the actual Sun. I used Claude, Figma, Three.js, Blender, and Remotion to create the product design, animation, music, and sound.</p>
-                        </div>
-                    </article>
+                <section id="launch-films" class="work-group" aria-labelledby="launch-films-title">
+                    <h3 id="launch-films-title" class="group-title">Launch films &amp; explainers</h3>
+                    <div class="projects-stack">
+                        <article class="project project--feature reveal">
+                            <div class="project-video">
+                                <button type="button" class="video-facade" style="background-image: url('the-sun/poster.jpg')" data-provider="file" data-id="the-sun/film.mp4" data-captions="the-sun/captions.vtt" data-poster="the-sun/poster.jpg" aria-label="Play The Sun">
+                                    <span class="play">Play</span>
+                                </button>
+                            </div>
+                            <div class="project-info">
+                                <p class="project-meta">Launch film · Made with AI</p>
+                                <h4 class="project-title">The Sun</h4>
+                                <p class="project-description">I directed and produced this launch film for a made-up app that runs the actual Sun. I used Claude, Figma, Three.js, Blender, and Remotion to create the product design, animation, music, and sound.</p>
+                                <div class="film-extras">
+                                    <a href="transcripts/#the-sun">Transcript<span class="sr-only"> of The Sun</span></a>
+                                    <button type="button" class="describe" data-id="the-sun/film-described.mp4">Audio description<span class="sr-only">: play The Sun with a spoken description</span></button>
+                                </div>
+                            </div>
+                        </article>
 
-                    <article class="project reveal">
-                        <div class="project-video">
-                            <button type="button" class="video-facade"
-                                style="background-image: url('cypress/poster.jpg')"
-                                data-provider="youtube" data-id="lUuuQvOcNtI"
-                                aria-label="Play Cypress 10 launch video">
-                                <span class="play">Play</span>
-                            </button>
-                        </div>
-                        <div class="project-info">
-                            <p class="project-meta">Launch video · Cypress.io</p>
-                            <h3 class="project-title">Cypress 10</h3>
-                            <p class="project-description">I produced, directed, and edited this launch video for a software testing company.</p>
-                        </div>
-                    </article>
+                        <article class="project reveal">
+                            <div class="project-video">
+                                <button type="button" class="video-facade"
+                                    style="background-image: url('cypress/poster.jpg')"
+                                    data-provider="youtube" data-id="lUuuQvOcNtI"
+                                    aria-label="Play Cypress 10 launch video">
+                                    <span class="play">Play</span>
+                                </button>
+                            </div>
+                            <div class="project-info">
+                                <p class="project-meta">Launch video · Cypress.io</p>
+                                <h4 class="project-title">Cypress 10</h4>
+                                <p class="project-description">I produced, directed, and edited this launch video for a software testing company.</p>
+                            </div>
+                        </article>
 
-                    <article class="project reveal">
-                        <div class="project-video">
-                            <button type="button" class="video-facade" style="background-image: url('question-dot/poster.jpg'); --play: center" data-provider="file" data-id="question-dot/film.mp4" data-poster="question-dot/poster.jpg" aria-label="Play Introducing ?." data-loop="lights-up/loops/question-dot.mp4">
-                                <span class="play">Play</span>
-                            </button>
-                        </div>
-                        <div class="project-info">
-                            <p class="project-meta">Launch film · Made with AI</p>
-                            <h3 class="project-title">Introducing ?.</h3>
-                            <p class="project-description">I produced this very serious launch film for two characters of code that have been available since 2020. I used Claude, Figma, and Remotion to create the brand, animation, music, and sound.</p>
-                        </div>
-                    </article>
+                        <article class="project reveal">
+                            <div class="project-video">
+                                <button type="button" class="video-facade" style="background-image: url('question-dot/poster.jpg'); --play: center" data-provider="file" data-id="question-dot/film.mp4" data-captions="question-dot/captions.vtt" data-poster="question-dot/poster.jpg" aria-label="Play Introducing question dot" data-loop="lights-up/loops/question-dot.mp4">
+                                    <span class="play">Play</span>
+                                </button>
+                            </div>
+                            <div class="project-info">
+                                <p class="project-meta">Parody launch film · Made with AI</p>
+                                <h4 class="project-title">Introducing ?.</h4>
+                                <p class="project-description">I produced this parody of a big tech product launch. The product is real, but tiny: a question mark and a dot that programmers type to keep an app from crashing when information is missing. I used Claude, Figma, and Remotion to create the brand, animation, music, and sound.</p>
+                                <div class="film-extras">
+                                    <a href="transcripts/#question-dot">Transcript<span class="sr-only"> of question dot</span></a>
+                                    <button type="button" class="describe" data-id="question-dot/film-described.mp4">Audio description<span class="sr-only">: play question dot with a spoken description</span></button>
+                                </div>
+                            </div>
+                        </article>
 
-                    <article class="project reveal">
-                        <div class="project-video">
-                            <button type="button" class="video-facade" style="background-image: url('topcopy/poster.jpg'); --play: end end" data-provider="file" data-id="topcopy/film.mp4" data-poster="topcopy/poster.jpg" aria-label="Play Topcopy" data-loop="lights-up/loops/topcopy.mp4">
-                                <span class="play">Play</span>
-                            </button>
-                        </div>
-                        <div class="project-info">
-                            <p class="project-meta">Launch film · Made with AI</p>
-                            <h3 class="project-title">Topcopy</h3>
-                            <p class="project-description">I directed and produced this launch film for a made-up software company. I used Claude, Blender, Three.js, and Remotion to create the 3D animation, product design, music, and sound.</p>
-                        </div>
-                    </article>
+                        <article class="project reveal">
+                            <div class="project-video">
+                                <button type="button" class="video-facade" style="background-image: url('topcopy/poster.jpg'); --play: end end" data-provider="file" data-id="topcopy/film.mp4" data-captions="topcopy/captions.vtt" data-poster="topcopy/poster.jpg" aria-label="Play Topcopy" data-loop="lights-up/loops/topcopy.mp4">
+                                    <span class="play">Play</span>
+                                </button>
+                            </div>
+                            <div class="project-info">
+                                <p class="project-meta">Launch film · Made with AI</p>
+                                <h4 class="project-title">Topcopy</h4>
+                                <p class="project-description">I directed and produced this launch film for a made-up software company. I used Claude, Blender, Three.js, and Remotion to create the 3D animation, product design, music, and sound.</p>
+                                <div class="film-extras">
+                                    <a href="transcripts/#topcopy">Transcript<span class="sr-only"> of Topcopy</span></a>
+                                    <button type="button" class="describe" data-id="topcopy/film-described.mp4">Audio description<span class="sr-only">: play Topcopy with a spoken description</span></button>
+                                </div>
+                            </div>
+                        </article>
 
-                    <article class="project reveal">
-                        <div class="project-video">
-                            <button type="button" class="video-facade"
-                                style="background-image: url('vue-mastery/poster.jpg')"
-                                data-provider="file" data-id="vue-mastery/film.mp4" data-poster="vue-mastery/poster.jpg"
-                                aria-label="Play Vue Mastery Course Sampler" data-loop="lights-up/loops/vue-mastery.mp4">
-                                <span class="play">Play</span>
-                            </button>
-                        </div>
-                        <div class="project-info">
-                            <p class="project-meta">Vue Mastery · Creative Producer</p>
-                            <h3 class="project-title">Course Sampler</h3>
-                            <p class="project-description">I produced and edited this sampler of Vue Mastery's courses for developers learning Vue.</p>
-                        </div>
-                    </article>
+                        <article class="project project--tall reveal">
+                            <div class="project-video">
+                                <button type="button" class="video-facade" style="background-image: url('sun/poster.jpg')" data-provider="file" data-id="sun/film.mp4" data-captions="sun/captions.vtt" data-poster="sun/poster.jpg" aria-label="Play The Sun Shouldn't Shine" data-loop="lights-up/loops/sun.mp4">
+                                    <span class="play">Play</span>
+                                </button>
+                            </div>
+                            <div class="project-info">
+                                <p class="project-meta">Explainer short · Made with AI</p>
+                                <h4 class="project-title">The Sun Shouldn't Shine</h4>
+                                <p class="project-description">I directed and produced this explainer short about why the Sun shines. I used Claude, Blender, Qwen3-TTS, and Remotion to create the 3D animation, narration, and sound.</p>
+                                <div class="film-extras">
+                                    <a href="transcripts/#sun">Transcript<span class="sr-only"> of The Sun Shouldn't Shine</span></a>
+                                </div>
+                            </div>
+                        </article>
 
-                    <article class="project reveal">
-                        <div class="project-video">
-                            <button type="button" class="video-facade"
-                                style="background-image: url('https://i.vimeocdn.com/video/436749033-4aeb9d0f741974372abe6331018d277dd0aff8d43174db6e6e41eb861f5bff2b-d_1280')"
-                                data-provider="vimeo" data-id="65216692"
-                                aria-label="Play Happy Mother(s) Day">
-                                <span class="play">Play</span>
-                            </button>
-                        </div>
-                        <div class="project-info">
-                            <p class="project-meta">Commercial</p>
-                            <h3 class="project-title">Happy Mother(s) Day</h3>
-                            <p class="project-description">I wrote, produced, and directed this spot. It aired locally on CNN, ESPN, and FOX.</p>
-                        </div>
-                    </article>
+                        <article class="project reveal">
+                            <div class="project-video">
+                                <button type="button" class="video-facade"
+                                    style="background-image: url('vue-mastery/poster.jpg')"
+                                    data-provider="file" data-id="vue-mastery/film.mp4" data-captions="vue-mastery/captions.vtt" data-poster="vue-mastery/poster.jpg"
+                                    aria-label="Play Vue Mastery Course Sampler" data-loop="lights-up/loops/vue-mastery.mp4">
+                                    <span class="play">Play</span>
+                                </button>
+                            </div>
+                            <div class="project-info">
+                                <p class="project-meta">Vue Mastery · Creative Producer</p>
+                                <h4 class="project-title">Course Sampler</h4>
+                                <p class="project-description">I produced and edited this sampler of Vue Mastery's courses for developers learning Vue.</p>
+                                <div class="film-extras">
+                                    <a href="transcripts/#vue-mastery">Transcript<span class="sr-only"> of Course Sampler</span></a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </section>
 
-                    <article class="project project--tall reveal">
-                        <div class="project-video">
-                            <button type="button" class="video-facade" style="background-image: url('sun/poster.jpg')" data-provider="file" data-id="sun/film.mp4" data-poster="sun/poster.jpg" aria-label="Play The Sun Shouldn't Shine" data-loop="lights-up/loops/sun.mp4">
-                                <span class="play">Play</span>
-                            </button>
-                        </div>
-                        <div class="project-info">
-                            <p class="project-meta">Explainer short · Made with AI</p>
-                            <h3 class="project-title">The Sun Shouldn't Shine</h3>
-                            <p class="project-description">I directed and produced this explainer short about why the Sun shines. I used Claude, Blender, Qwen3-TTS, and Remotion to create the 3D animation, narration, and sound.</p>
-                        </div>
-                    </article>
+                <section id="brand-films" class="work-group" aria-labelledby="brand-films-title">
+                    <h3 id="brand-films-title" class="group-title">Brand films &amp; commercials</h3>
+                    <div class="projects-stack">
+                        <article class="project reveal">
+                            <div class="project-video">
+                                <button type="button" class="video-facade"
+                                    style="background-image: url('https://i.vimeocdn.com/video/436749033-4aeb9d0f741974372abe6331018d277dd0aff8d43174db6e6e41eb861f5bff2b-d_1280')"
+                                    data-provider="vimeo" data-id="65216692"
+                                    aria-label="Play Happy Mother(s) Day">
+                                    <span class="play">Play</span>
+                                </button>
+                            </div>
+                            <div class="project-info">
+                                <p class="project-meta">Commercial</p>
+                                <h4 class="project-title">Happy Mother(s) Day</h4>
+                                <p class="project-description">I wrote, produced, and directed this spot. It aired locally on CNN, ESPN, and FOX.</p>
+                                <div class="film-extras">
+                                    <a href="transcripts/#happy-mothers-day">Transcript<span class="sr-only"> of Happy Mother(s) Day</span></a>
+                                </div>
+                            </div>
+                        </article>
 
-                    <article class="project reveal">
-                        <div class="project-video">
-                            <button type="button" class="video-facade"
-                                style="background-image: url('https://i.ytimg.com/vi/VN0ccWon0Dc/maxresdefault.jpg')"
-                                data-provider="youtube" data-id="VN0ccWon0Dc"
-                                aria-label="Play Gay Couples Institute brand film">
-                                <span class="play">Play</span>
-                            </button>
-                        </div>
-                        <div class="project-info">
-                            <p class="project-meta">Brand film · GenAI-assisted</p>
-                            <h3 class="project-title">Gay Couples Institute</h3>
-                            <p class="project-description">I wrote, directed, and produced this brand film for a queer therapy practice.</p>
-                        </div>
-                    </article>
+                        <article class="project reveal">
+                            <div class="project-video">
+                                <button type="button" class="video-facade"
+                                    style="background-image: url('https://i.ytimg.com/vi/VN0ccWon0Dc/maxresdefault.jpg')"
+                                    data-provider="youtube" data-id="VN0ccWon0Dc"
+                                    aria-label="Play Gay Couples Institute brand film">
+                                    <span class="play">Play</span>
+                                </button>
+                            </div>
+                            <div class="project-info">
+                                <p class="project-meta">Brand film · GenAI-assisted</p>
+                                <h4 class="project-title">Gay Couples Institute</h4>
+                                <p class="project-description">I wrote, directed, and produced this brand film for a queer therapy practice.</p>
+                            </div>
+                        </article>
+                    </div>
+                </section>
 
-                    <article class="project reveal">
-                        <div class="project-video">
-                            <button type="button" class="video-facade"
-                                style="background-image: url('https://i.vimeocdn.com/video/449954472-823273723e643a06a34db3ba2146b1573f74e8f586adec724ff777c84841dfd8-d_1280')"
-                                data-provider="vimeo" data-id="75403741"
-                                aria-label="Play Metro Gives Me">
-                                <span class="play">Play</span>
-                            </button>
-                        </div>
-                        <div class="project-info">
-                            <p class="project-meta">Healthcare nonprofit · Brand film</p>
-                            <h3 class="project-title">Metro Gives Me</h3>
-                            <p class="project-description">I produced and directed this brand film with a full crew for a healthcare nonprofit.</p>
-                        </div>
-                    </article>
+                <section id="documentaries" class="work-group" aria-labelledby="documentaries-title">
+                    <h3 id="documentaries-title" class="group-title">Documentaries &amp; personal films</h3>
+                    <div class="projects-stack">
+                        <article class="project project--lead reveal">
+                            <div class="project-video">
+                                <button type="button" class="video-facade"
+                                    style="background-image: url('https://i.vimeocdn.com/video/2033887684-51237a73eaa7fb66403dddc974f98dec255f5748ce69d47472c66fd15e28dac4-d_1280')"
+                                    data-provider="vimeo" data-id="69902828"
+                                    aria-label="Play A Blue Flower trailer">
+                                    <span class="play">Play</span>
+                                </button>
+                            </div>
+                            <div class="project-info">
+                                <p class="project-meta">Feature documentary</p>
+                                <h4 class="project-title">A Blue Flower</h4>
+                                <p class="project-description">I wrote, directed, and produced this personal feature documentary. After coming out as gay and leaving my religion, I set out in search of a mythical blue flower of healing - including spending fourteen days in complete darkness.</p>
+                                <div class="film-extras">
+                                    <a href="transcripts/#a-blue-flower">Transcript<span class="sr-only"> of the A Blue Flower trailer</span></a>
+                                </div>
+                            </div>
+                        </article>
 
-                    <article class="project reveal">
-                        <div class="project-video">
-                            <button type="button" class="video-facade"
-                                style="background-image: url('https://i.vimeocdn.com/video/2033887684-51237a73eaa7fb66403dddc974f98dec255f5748ce69d47472c66fd15e28dac4-d_1280')"
-                                data-provider="vimeo" data-id="69902828"
-                                aria-label="Play A Blue Flower trailer">
-                                <span class="play">Play</span>
-                            </button>
-                        </div>
-                        <div class="project-info">
-                            <p class="project-meta">Feature documentary</p>
-                            <h3 class="project-title">A Blue Flower</h3>
-                            <p class="project-description">I wrote, directed, and produced this personal feature documentary. After coming out as gay and leaving my religion, I set out in search of a mythical blue flower of healing - including spending fourteen days in complete darkness.</p>
-                        </div>
-                    </article>
+                        <article class="project reveal">
+                            <div class="project-video">
+                                <button type="button" class="video-facade"
+                                    style="background-image: url('https://i.vimeocdn.com/video/442923926-1d6465505a91e3961de3ac56499547d840a2bc51c2799316ed72eca8357578d8-d_1280')"
+                                    data-provider="vimeo" data-id="69927207"
+                                    aria-label="Play Castle Otttis">
+                                    <span class="play">Play</span>
+                                </button>
+                            </div>
+                            <div class="project-info">
+                                <p class="project-meta">Short documentary</p>
+                                <h4 class="project-title">Castle Otttis</h4>
+                                <p class="project-description">I wrote, directed, and produced this short documentary, filmed at a mystical Christian castle built as a place of peace for everyone - including gay people.</p>
+                                <div class="film-extras">
+                                    <a href="transcripts/#castle-otttis">Transcript<span class="sr-only"> of Castle Otttis</span></a>
+                                </div>
+                            </div>
+                        </article>
 
-                    <article class="project reveal">
-                        <div class="project-video">
-                            <button type="button" class="video-facade"
-                                style="background-image: url('https://i.vimeocdn.com/video/442923926-1d6465505a91e3961de3ac56499547d840a2bc51c2799316ed72eca8357578d8-d_1280')"
-                                data-provider="vimeo" data-id="69927207"
-                                aria-label="Play Castle Otttis">
-                                <span class="play">Play</span>
-                            </button>
-                        </div>
-                        <div class="project-info">
-                            <p class="project-meta">Short documentary</p>
-                            <h3 class="project-title">Castle Otttis</h3>
-                            <p class="project-description">I wrote, directed, and produced this short documentary, filmed at a mystical Christian castle built as a place of peace for everyone - including gay people.</p>
-                        </div>
-                    </article>
-
-                    <article class="project reveal">
-                        <div class="project-video">
-                            <button type="button" class="video-facade"
-                                style="background-image: url('https://i.vimeocdn.com/video/436748966-668235b891bcfa898eaeb87c9a18ece6530187c6373e00d0d16ecb55e260be8d-d_1280')"
-                                data-provider="vimeo" data-id="65253990"
-                                aria-label="Play Out">
-                                <span class="play">Play</span>
-                            </button>
-                        </div>
-                        <div class="project-info">
-                            <p class="project-meta">Short experimental film</p>
-                            <h3 class="project-title">Out</h3>
-                            <p class="project-description">I wrote and directed this short experimental film about a boy who escapes his home to venture outside.</p>
-                        </div>
-                    </article>
-                </div>
+                        <article class="project reveal">
+                            <div class="project-video">
+                                <button type="button" class="video-facade"
+                                    style="background-image: url('https://i.vimeocdn.com/video/436748966-668235b891bcfa898eaeb87c9a18ece6530187c6373e00d0d16ecb55e260be8d-d_1280')"
+                                    data-provider="vimeo" data-id="65253990"
+                                    aria-label="Play Out">
+                                    <span class="play">Play</span>
+                                </button>
+                            </div>
+                            <div class="project-info">
+                                <p class="project-meta">Short experimental film</p>
+                                <h4 class="project-title">Out</h4>
+                                <p class="project-description">I wrote and directed this short experimental film about a boy who escapes his home to venture outside.</p>
+                                <div class="film-extras">
+                                    <a href="transcripts/#out">Transcript<span class="sr-only"> of Out</span></a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </section>
             </div>
         </section>
 
@@ -306,7 +339,7 @@
                     </div>
                     <div class="about-content reveal">
                         <div class="section-header">
-                            <span class="section-eyebrow">About</span>
+                            <h2 class="section-eyebrow">About</h2>
                         </div>
                         <p class="about-lead">I direct and produce launch films, explainers, brand films, and documentaries.</p>
                         <p>I directed the feature documentary <em>A Blue Flower</em> and produced <em>Broken Records</em> (Slamdance). My MFA is in Digital Entrepreneurial Cinema.</p>
@@ -336,7 +369,7 @@
                                 <path
                                     d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
                             </svg>
-                            LinkedIn
+                            LinkedIn<span class="sr-only"> (opens in a new tab)</span>
                         </a>
                     </div>
                 </div>
@@ -348,8 +381,11 @@
         <div class="container">
             <div class="footer-content">
                 <span class="footer-logo">NT</span>
-                <p>Site by Nils.</p>
-                <span class="footer-year">2026</span>
+                <ul class="footer-links">
+                    <li><a href="privacy/">Privacy</a></li>
+                    <li><a href="transcripts/">Transcripts</a></li>
+                </ul>
+                <p>© 2026 Nils Taranger. Site by Nils.</p>
             </div>
         </div>
     </footer>
@@ -365,6 +401,10 @@
                 if (!target) return;
                 e.preventDefault();
                 target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+                // The keyboard and screen readers carry on from where the link goes
+                const land = target.classList.contains('lights-spot') ? document.querySelector('.lights-film h2') : target;
+                if (!land.hasAttribute('tabindex')) land.tabIndex = -1;
+                land.focus({ preventScroll: true });
             });
         });
 
@@ -386,16 +426,16 @@
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
 
-        function embedHtml(provider, id, title, start, poster) {
+        function embedHtml(provider, id, title, start, poster, captions) {
             const safe = title.replace(/"/g, '&quot;');
             if (provider === 'file') {
-                return `<div class="video-wrapper"><video src="${id}" poster="${poster || ''}" title="${safe}" controls autoplay playsinline></video></div>`;
+                return `<div class="video-wrapper"><video src="${id}" poster="${poster || ''}" aria-label="${safe}" controls autoplay playsinline>${captions ? `<track kind="captions" srclang="en" label="English" src="${captions}">` : ''}</video></div>`;
             }
             if (provider === 'youtube') {
                 const startParam = start && /^\d+$/.test(start) ? `&start=${start}` : '';
                 return `<div class="video-wrapper"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${startParam}" title="${safe}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
             }
-            return `<div class="video-wrapper"><iframe src="https://player.vimeo.com/video/${id}?autoplay=1" title="${safe}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+            return `<div class="video-wrapper"><iframe src="https://player.vimeo.com/video/${id}?autoplay=1&dnt=1" title="${safe}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
         }
 
         // One film at a time: starting any film pauses the others, including the YouTube and Vimeo ones.
@@ -476,22 +516,27 @@
             player.addEventListener('film-start', show);
         };
 
+        const playIn = (frame, btn, id, title) => {
+            frame.innerHTML = embedHtml(btn.dataset.provider, id, title, btn.dataset.start, btn.dataset.poster, btn.dataset.captions);
+            const video = frame.querySelector('video');
+            current = video || frame.querySelector('iframe');
+            stopOthers();
+            current.focus({ preventScroll: true });
+            if (video) video.play().catch(() => {});
+        };
         document.querySelectorAll('.video-facade').forEach((btn) => {
+            // The same film with a spoken description of what is on screen
+            const frame = btn.parentElement, describe = btn.closest('.project').querySelector('.describe');
+            describe?.addEventListener('click', () => {
+                playIn(frame, btn, describe.dataset.id, `${titleOf(btn)}, with audio description`);
+                frame.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+            });
             btn.addEventListener('click', () => {
                 if (btn.player?.isReady) {
                     if (btn.player.waiting) startReady(btn);
                     return;
                 }
-                const title = titleOf(btn);
-                const frame = btn.parentElement;
-                frame.innerHTML = embedHtml(btn.dataset.provider, btn.dataset.id, title, btn.dataset.start, btn.dataset.poster);
-                const video = frame.querySelector('video');
-                current = video || frame.querySelector('iframe');
-                stopOthers();
-                if (video) {
-                    video.focus();
-                    video.play().catch(() => {});
-                }
+                playIn(frame, btn, btn.dataset.id, titleOf(btn));
             });
         });
     </script>

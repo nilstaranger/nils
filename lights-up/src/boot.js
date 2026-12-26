@@ -9,7 +9,7 @@ const at = (clock, s) => ({ p: REST * ease(0.35, SHOW, clock) + (1 - REST) * s, 
 
 async function start() {
   if (!root.classList.contains("lights-up")) return;
-  const section = $(".lights"), stage = $(".lights-stage"), canvas = $(".lights-canvas"), intro = $(".lights-intro"), words = $(".lights-film"), player = $(".lights-player"), film = player.querySelector("video");
+  const section = $(".lights"), stage = $(".lights-stage"), canvas = $(".lights-canvas"), intro = $(".lights-intro"), words = $(".lights-film"), playButton = $(".lights-play"), player = $(".lights-player"), film = player.querySelector("video");
   const main = $("main"), work = $("#work");
   const small = Math.min(innerWidth, innerHeight) < 700, loop = document.createElement("video");
   Object.assign(loop, { muted: true, loop: true, playsInline: true, preload: "none" }); loop.setAttribute("muted", ""); loop.setAttribute("playsinline", "");
@@ -22,29 +22,36 @@ async function start() {
   root.classList.add("lights-ready", "posters"); requestAnimationFrame(() => requestAnimationFrame(() => (plain.style.opacity = 0)));
   const previews = moviePreviews({ main, work });
 
+  // The pause button in the menu stops everything that moves by itself. The choice is remembered on this device.
+  const toggle = $(".motion-toggle"), saved = (v) => { try { if (v === undefined) return localStorage.getItem("motion") === "off"; v ? localStorage.setItem("motion", "off") : localStorage.removeItem("motion"); } catch { /* private window */ } return false; };
+  let calm = saved();
+  const showCalm = () => { root.classList.toggle("motion-off", calm); toggle.querySelector(".sr-only").textContent = toggle.title = calm ? "Play moving pictures" : "Pause moving pictures"; previews.calm(calm); };
+  toggle.hidden = false; toggle.addEventListener("click", () => { calm = !calm; saved(calm); showCalm(); }); showCalm();
+
   let w = 0, h = 0;
   const fit = () => { const W = stage.clientWidth, H = stage.clientHeight; if (W === w && H === h) return; w = W; h = H; show.size(w, h, devicePixelRatio || 1); };
   const goal = () => clamp(-section.getBoundingClientRect().top / ((section.offsetHeight - stage.clientHeight) * 0.9));
   const inSight = () => section.getBoundingClientRect().bottom > 0;
 
   let seenBefore = false; try { seenBefore = !!sessionStorage.getItem("lights-up"); sessionStorage.setItem("lights-up", "1"); } catch { /* private window */ }
-  let s = goal(), clock = s > 0.05 || seenBefore ? SHOW - 0.6 : 0, px = 0, py = 0, tx = 0, ty = 0, watch = 0, watching = false, last = 0, t = 0, held = false, still = 0, slow = 0, count = 0, skip = false, tried = 0, settled = false;
+  let s = goal(), clock = calm ? SHOW : s > 0.05 || seenBefore ? SHOW - 0.6 : 0, px = 0, py = 0, tx = 0, ty = 0, watch = 0, watching = false, last = 0, t = 0, held = false, still = 0, slow = 0, count = 0, skip = false, tried = 0, settled = false;
   fit(); new ResizeObserver(() => requestAnimationFrame(fit)).observe(stage);
   if (matchMedia("(hover: hover)").matches) addEventListener("pointermove", (e) => { tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
 
   function draw() {
     const now = at(clock, s), p = now.p, on = p > 0.58;
     if ((clock > 1.5 || s > 0) && !loop.src) { loop.src = section.dataset.loop; loop.preload = "auto"; loop.load(); }
-    if (loop.src && !held) { if (on && !watching && loop.paused) loop.play().catch(() => {}); else if (!on && !loop.paused) loop.pause(); }
+    if (loop.src && !held) { if (on && !watching && !calm && loop.paused) loop.play().catch(() => {}); else if ((!on || calm) && !loop.paused) loop.pause(); }
     show.frame({ ...now, t, watch: ease(0, 1, watch), px, py });
     const a = (1 - ease(0.03, 0.26, s)) * Math.max(early, ease(0.5, 1.2, clock)), b = ease(0.79, 0.91, p) * (1 - ease(0, 0.35, watch));
-    intro.style.opacity = a; intro.inert = a < 0.3; words.style.opacity = b; words.style.transform = `translateY(${(1 - ease(0.79, 0.91, p)) * 24}px)`; words.inert = b < 0.5; stage.style.setProperty("--leave", ease(0.8, 0.98, p));
+    intro.style.opacity = a; intro.classList.toggle("away", a < 0.3); words.style.opacity = b; words.style.transform = `translateY(${(1 - ease(0.79, 0.91, p)) * 24}px)`; words.classList.toggle("away", b < 0.5); stage.style.setProperty("--leave", ease(0.8, 0.98, p));
   }
   function advance(dt) {
-    fit(); t += dt;
+    fit(); if (!calm) t += dt; else if (clock < SHOW) clock = SHOW;
+    const X = calm ? 0 : tx, Y = calm ? 0 : ty;
     if (!inSight()) { if (!loop.paused) loop.pause(); s = goal(); return false; }
-    const g = goal(), moving = Math.abs(g - s) > 2e-4 || Math.abs(tx - px) + Math.abs(ty - py) > 0.01 || (watching ? watch < 1 : watch > 0) || clock < SHOW;
-    s += Math.min(dt * PACE, Math.max(-dt * PACE, (g - s) * (1 - Math.exp(-dt * 4)))); clock += dt * (g > 0.03 && clock < SHOW ? 3.5 : 1); px += (tx - px) * (1 - Math.exp(-dt * 2.6)); py += (ty - py) * (1 - Math.exp(-dt * 2.6)); watch = clamp(watch + (watching ? dt : -dt) / 1.5);
+    const g = goal(), moving = Math.abs(g - s) > 2e-4 || Math.abs(X - px) + Math.abs(Y - py) > 0.01 || (watching ? watch < 1 : watch > 0) || clock < SHOW;
+    s += Math.min(dt * PACE, Math.max(-dt * PACE, (g - s) * (1 - Math.exp(-dt * 4)))); clock += dt * (g > 0.03 && clock < SHOW ? 3.5 : 1); px += (X - px) * (1 - Math.exp(-dt * 2.6)); py += (Y - py) * (1 - Math.exp(-dt * 2.6)); watch = clamp(watch + (watching ? dt : -dt) / 1.5);
     if (watching && watch >= 1 && !player.classList.contains("on")) { place(); player.classList.add("on"); film.play().catch(() => {}); }
     return moving ? "moving" : "still";
   }
@@ -66,11 +73,21 @@ async function start() {
     draw();
   }
 
+  // With the Tab key you can reach every link and button here. Landing on one brings its part of the opening into view.
+  let tabbed = -1e4; addEventListener("keydown", (e) => { if (e.key === "Tab") tabbed = performance.now(); }, true);
+  const bring = (part, top) => part.addEventListener("focusin", () => { if (performance.now() - tabbed > 400 || !part.classList.contains("away")) return; scrollTo({ top: top(), behavior: "instant" }); s = goal(); draw(); });
+  bring(intro, () => section.offsetTop); bring(words, () => section.offsetTop + section.offsetHeight - stage.clientHeight);
+
+  // Zoomed in so far that the opening's words would overlap: change to the simple opening, and back again when there is room
+  const short = matchMedia("(max-height: 460px) and (hover: hover)"); short.addEventListener("change", () => { if (watching) return; root.classList.toggle("lights-up", !short.matches); root.classList.toggle("lights-ready", !short.matches); toggle.hidden = short.matches; if (!short.matches) fit(); });
+
   // Play: walk up to the screen, then hand over to the real film with sound
   function place() { const [x, y, W, H] = show.screenRect(); Object.assign(film.style, { left: x + "px", top: y + "px", width: W + "px", height: H + "px" }); }
-  function play() { if (watching) return; watching = true; const pinned = section.offsetTop + section.offsetHeight - stage.clientHeight; if (scrollY > pinned) scrollTo({ top: pinned, behavior: "smooth" }); film.src = section.dataset.film; film.play().then(() => { if (!player.classList.contains("on")) { film.pause(); film.currentTime = 0; } }).catch(() => {}); root.classList.add("lights-watching"); player.hidden = false; loop.pause(); }
-  function stop() { if (!watching) return; watching = false; film.pause(); player.classList.remove("on"); root.classList.remove("lights-watching"); setTimeout(() => { if (!watching) { player.hidden = true; film.removeAttribute("src"); film.load(); } }, 500); words.querySelector("button").focus({ preventScroll: true }); }
-  words.querySelector("button").addEventListener("click", play); player.querySelector("button").addEventListener("click", stop); film.addEventListener("ended", stop);
+  const behind = [$(".skip-link"), $(".nav"), intro, words, main, $(".footer")];
+  let opener = playButton;
+  function play(e, file = section.dataset.film) { if (watching) return; watching = true; opener = e.currentTarget; const pinned = section.offsetTop + section.offsetHeight - stage.clientHeight; if (scrollY > pinned) scrollTo({ top: pinned, behavior: "smooth" }); film.src = file; film.play().then(() => { if (!player.classList.contains("on")) { film.pause(); film.currentTime = 0; } }).catch(() => {}); root.classList.add("lights-watching"); player.hidden = false; loop.pause(); for (const x of behind) x.inert = true; player.querySelector("button").focus({ preventScroll: true }); }
+  function stop() { if (!watching) return; watching = false; for (const x of behind) x.inert = false; film.pause(); player.classList.remove("on"); root.classList.remove("lights-watching"); setTimeout(() => { if (!watching) { player.hidden = true; film.removeAttribute("src"); film.load(); } }, 500); opener.focus({ preventScroll: true }); }
+  playButton.addEventListener("click", play); words.querySelector(".describe").addEventListener("click", (e) => play(e, e.currentTarget.dataset.id)); player.querySelector("button").addEventListener("click", stop); film.addEventListener("ended", stop);
   addEventListener("keydown", (e) => { if (e.key === "Escape") stop(); }); addEventListener("resize", () => watching && watch >= 1 && place());
 
   performance.measure("lights-up-start", { start: t0 }); requestAnimationFrame((n) => { last = n; tick(n); });

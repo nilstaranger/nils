@@ -1,0 +1,131 @@
+WEBVTT
+
+00:00.000 --> 00:02.900
+NARRATOR: Elevate your code with the
+ultimate collection of Vue courses.
+
+00:03.300 --> 00:06.800
+Learn from experts in the Vue community,
+including the creator of Vue, Evan You.
+
+00:06.860 --> 00:09.400
+You can do all of this
+with the full power of JavaScript.
+
+00:09.500 --> 00:13.700
+In Vue Mastery's Pro Nuxt Workflow course,
+we're going to dig beneath the surface of Nuxt.
+
+00:13.900 --> 00:16.700
+And App.vue is the root component of our app.
+
+00:17.000 --> 00:19.400
+All other components are nested within this.
+
+00:19.600 --> 00:22.550
+Throughout this course, you'll learn
+the skills and techniques needed
+
+00:22.600 --> 00:25.200
+to create a truly intelligent application.
+
+00:25.700 --> 00:29.250
+Hydration is the process of connecting
+the server-rendered HTML
+
+00:29.300 --> 00:31.700
+to the corresponding component logic.
+
+00:32.100 --> 00:34.100
+The islands in this context are inverted.
+
+00:34.300 --> 00:38.100
+In the Nuxt context,
+the island is the non-interactive component.
+
+00:38.600 --> 00:39.800
+Look at that!
+
+00:40.300 --> 00:42.800
+Drag and drop, implemented from scratch.
+
+00:43.300 --> 00:47.400
+NARRATOR: In Vue Mastery's Nuxt API Routes
+course, we'll get you set up,
+
+00:47.500 --> 00:51.600
+leveraging API routes, empowering you
+to streamline the workflow,
+
+00:51.900 --> 00:53.700
+and enhance your development capabilities.
+
+00:54.000 --> 00:56.850
+Vuetify's grid system is
+a powerful and flexible tool
+
+00:56.900 --> 00:59.800
+for creating responsive layouts
+in Vue.js applications.
+
+01:00.100 --> 01:04.650
+We usually clear up the session cookie
+when the user clicks a logout link.
+
+01:04.750 --> 01:09.800
+But there are situations where an invalid
+session might still persist in the browser.
+
+01:10.000 --> 01:14.400
+We'll be learning how to extend our abilities
+with front-end skills into the backend, using Nuxt 3.
+
+01:14.500 --> 01:19.400
+In this course, we're going to combine
+Vitest and Vue Test Utils to test the Vue app.
+
+01:19.600 --> 01:23.800
+This is the most TypeScript-friendly syntax
+in the entire Vue.js framework.
+
+01:24.000 --> 01:26.800
+We can now reuse this composable
+in multiple components.
+
+01:26.900 --> 01:31.600
+What are some good practices
+regarding GraphQL Apollo in Vue?
+
+01:31.750 --> 01:35.200
+EDUARDO: Hello, my name is Eduardo.
+I'm a member of the Vue.js core team,
+
+01:35.350 --> 01:37.900
+and I'm also the author
+of the router and Pinia.
+
+01:38.100 --> 01:42.100
+We'll be exploring most of the features
+you can find in the Vue Router library,
+
+01:42.200 --> 01:46.200
+which allow us to create advanced navigation
+in our Vue 3 applications.
+
+01:46.600 --> 01:51.300
+We'll be diving into how to use Pinia,
+Vue's official state management library.
+
+01:51.450 --> 01:57.900
+EVAN YOU: For me now, the reason it drives me is because
+I know it can make other developers more productive.
+
+01:58.200 --> 02:00.950
+Vue Mastery is one of the biggest reasons
+why I have a job right now.
+
+02:01.000 --> 02:02.800
+NARRATOR: Level up now with Vue Mastery.
+
+02:03.000 --> 02:06.600
+[music fades]
