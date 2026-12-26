@@ -18,7 +18,7 @@ The sun rises into the name, and the camera flies on to the first film. Everythi
 - After changing `home.css`, `lights-up.css` or `lights-up.js`, raise the `?v=` number in `index.html` so returning visitors get the new file.
 
 ## Styles and fonts
-- `home.css` is the home page's own style file, and `lights-up.css` sits on top of it. `styles.css` is now used only by the Harness page: leave it alone so that page doesn't change.
+- `home.css` is the home page's own style file, and `lights-up.css` sits on top of it. `styles.css` is an older style file that is still in use: leave it alone.
 - Syne and Outfit are kept in `fonts/` (SIL Open Font License), so the page never waits for Google's font service.
 
 ## Below the opening
